@@ -488,12 +488,6 @@ function render() {
   const rollButton = $('roll')
   const bankButton = $('bank')
   const felt = $('table-felt')
-  const openingRoll = human && !turn.rolls && !flight
-  const rollParent = $(openingRoll ? 'roll-zone' : 'table-actions')
-  if (rollButton.parentElement !== rollParent) {
-    if (openingRoll) rollParent.append(rollButton)
-    else rollParent.prepend(rollButton)
-  }
   rollButton.hidden = !human || (flight && !turn.rolls)
   rollButton.disabled = !ready
   felt.toggleAttribute('data-can-roll', ready)
@@ -687,9 +681,6 @@ function updateFullscreen() {
   const summaryAnchor = $(controlRail ? 'table-actions' : 'table-felt')
   const summary = $('table-summary')
   if (summary.nextElementSibling !== summaryAnchor) summaryAnchor.before(summary)
-  const status = $('turn-status')
-  const statusAnchor = $(controlRail ? 'table-actions' : 'table-play-area')
-  if (status.previousElementSibling !== statusAnchor) statusAnchor.after(status)
   const button = $('fullscreen')
   const label = t(active ? 'exitFullscreen' : 'fullscreen')
   accessible(button, label)

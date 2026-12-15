@@ -194,21 +194,6 @@ h2 { font-size: 1.15rem; }
   padding-inline: clamp(.25rem, calc((var(--felt-width) - 154px) / 2), calc(var(--seat-width) / 2 + .25rem));
 }
 .table-felt[data-can-roll] { cursor: pointer; }
-#roll-zone > #roll {
-  position: absolute;
-  inset: 0;
-  inline-size: max-content;
-  block-size: max-content;
-  max-inline-size: 100%;
-  margin: auto;
-  z-index: 1;
-  padding: .5rem;
-  border: 0;
-  background: transparent;
-  color: inherit;
-  font-weight: 750;
-}
-#roll-zone > #roll:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
 #turn-status {
   inline-size: min(100%, 52ch);
   block-size: calc(2lh + .55rem);
@@ -323,7 +308,10 @@ h2 { font-size: 1.15rem; }
   }
 }
 @media (orientation: landscape) and (max-height: 480px) {
-  .gc-game-page[data-gc-page-fullscreen] { --gc-page-fullscreen-gap: .45rem; }
+  .gc-game-page[data-gc-page-fullscreen] {
+    --gc-page-fullscreen-inset: .45rem;
+    --gc-page-fullscreen-gap: .35rem;
+  }
   #game:is(:fullscreen, .expanded) .table-panel {
     grid-template-columns: minmax(0, 1fr) minmax(6.6rem, 22%);
     align-items: start;
@@ -336,7 +324,7 @@ h2 { font-size: 1.15rem; }
     padding-block: .15rem;
   }
   #game:is(:fullscreen, .expanded) #table-play-area {
-    --felt-height: clamp(124px, calc(100dvh - 11rem), 230px);
+    --felt-height: clamp(116px, calc(100dvh - 12rem), 230px);
     --turn-heading-height: 0px;
     --gc-table-rows:
       [table-top] 40px [table-top-end table-play] var(--felt-height) [table-bottom] 40px [table-end];
@@ -353,7 +341,7 @@ h2 { font-size: 1.15rem; }
   #game:is(:fullscreen, .expanded) .turn-points dd { font-size: .92rem; overflow-wrap: anywhere; }
   #game:is(:fullscreen, .expanded) .table-controls {
     align-self: stretch;
-    grid-template-rows: 3.45rem max-content minmax(0, 1fr);
+    grid-template-rows: 3.45rem max-content;
     gap: .28rem;
     contain: size;
     overflow: auto;
@@ -366,7 +354,11 @@ h2 { font-size: 1.15rem; }
     min-block-size: 44px;
   }
   #game:is(:fullscreen, .expanded) .table-actions button { padding-block: .3em; line-height: 1.15; }
-  #game:is(:fullscreen, .expanded) #turn-status { block-size: 100%; }
+  #game:is(:fullscreen, .expanded) #turn-status {
+    block-size: calc(2lh + .35rem);
+    padding: .1rem .25rem .25rem;
+    font-size: .8rem;
+  }
   #game:is(:fullscreen, .expanded) #table-felt { grid-template-rows: auto minmax(0, 1fr); }
   #game:is(:fullscreen, .expanded) #held-dice-label { position: absolute; clip-path: inset(50%); }
 }

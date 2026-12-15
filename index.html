@@ -18,7 +18,7 @@
   <link rel="stylesheet" href="vendor/games-chest-ui/dice-table.css?v=0.69.5">
   <link rel="stylesheet" href="vendor/games-chest-ui/player-avatar.css?v=0.69.0">
   <link rel="stylesheet" href="vendor/games-chest-ui/shared-player-editor.css">
-  <link rel="stylesheet" href="game.css?v=0.12.0">
+  <link rel="stylesheet" href="game.css?v=0.12.1">
   <link rel="stylesheet" href="vendor/games-chest-ui/shared-game.css">
   <link rel="stylesheet" href="vendor/games-chest-ui/shared-theme-components.css?v=0.25.1">
   <link rel="stylesheet" href="vendor/games-chest-ui/shared-theme-gallery.css?v=0.64.0">
@@ -110,7 +110,6 @@
             </div>
             <div id="roll-zone" data-gc-table-roll>
               <div id="dice" role="group"></div>
-              <button id="roll" class="gc-theme-action" type="button" data-text="roll">Rzuć kości</button>
             </div>
           </div>
         </div>
@@ -118,6 +117,7 @@
       </div>
       <div class="table-controls">
         <div id="table-actions" class="table-actions" data-gc-button-frames>
+          <button id="roll" class="gc-theme-action" type="button" data-text="roll">Rzuć kości</button>
           <button id="bank" class="gc-theme-action" type="button" data-text="bank" hidden>Zapisz punkty</button>
           <button id="play-again" class="gc-theme-action" type="button" data-text="newGame" hidden>Nowa gra</button>
         </div>
@@ -143,7 +143,7 @@
   </section>
   <div class="footer-details">
     <a id="credits-link" href="credits.html" data-footer-copy="credits" translate="no">Autorzy i licencje</a>
-    <span id="footer-version" translate="no">v0.12.0</span>
+    <span id="footer-version" translate="no">v0.12.1</span>
     <span id="save-note" role="status" translate="no"></span>
   </div>
 </footer>
@@ -293,7 +293,7 @@
 <script src="vendor/games-chest-ui/games-chest-menu.js?v=0.63.0" data-game="farkle"></script>
 <script src="vendor/games-chest-ui/shared-footer.js"></script>
 <script src="vendor/games-chest-ui/shared-welcome.js?v=0.65.1"></script>
-<script id="game-entry" type="module" src="app.mjs?v=0.12.0"
+<script id="game-entry" type="module" src="app.mjs?v=0.12.1"
   data-pwa-install="vendor/games-chest-ui/game-install.js"
   data-pwa-update="vendor/games-chest-ui/game-update.js"></script>
 </body>
