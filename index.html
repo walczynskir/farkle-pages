@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="pl" data-gc-palette="classic" data-theme="classic">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Farkle – Games Chest</title>
+  <meta name="description" content="Rzuć sześcioma kośćmi i zagraj w Farkle z 1–3 komputerami w wyścigu do 10 000 punktów.">
+  <meta name="theme-color" content="#eff5ee">
+  <script defer src="https://cloud.umami.is/script.js"
+    data-website-id="a4d24ffd-fa55-44e7-8c3b-dc5a5e42a2f2"
+    data-domains="walczynskir.github.io"
+    data-tag="farkle" data-exclude-search="true" data-exclude-hash="true" data-do-not-track="true"></script>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="icon" href="farkle.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="vendor/games-chest-ui/shared-palettes.css?v=0.25.1">
+  <link rel="stylesheet" href="vendor/games-chest-ui/dice.css">
+  <link rel="stylesheet" href="vendor/games-chest-ui/dice-table.css?v=0.69.5">
+  <link rel="stylesheet" href="vendor/games-chest-ui/player-avatar.css?v=0.69.0">
+  <link rel="stylesheet" href="vendor/games-chest-ui/shared-player-editor.css">
+  <link rel="stylesheet" href="game.css?v=0.12.0">
+  <link rel="stylesheet" href="vendor/games-chest-ui/shared-game.css">
+  <link rel="stylesheet" href="vendor/games-chest-ui/shared-theme-components.css?v=0.25.1">
+  <link rel="stylesheet" href="vendor/games-chest-ui/shared-theme-gallery.css?v=0.64.0">
+  <link rel="stylesheet" href="vendor/games-chest-ui/new-game-button.css?v=0.26.1">
+  <link rel="stylesheet" href="vendor/games-chest-ui/game-toolbar.css?v=0.25.1">
+  <link rel="stylesheet" href="vendor/games-chest-ui/dialog-buttons.css?v=0.25.1">
+  <link rel="stylesheet" href="vendor/games-chest-ui/new-game-dialog.css?v=0.58.1">
+  <link rel="stylesheet" href="vendor/games-chest-ui/dialog-window.css?v=0.65.1">
+  <link rel="stylesheet" href="vendor/games-chest-ui/help-dialog.css">
+  <link rel="stylesheet" href="vendor/games-chest-ui/scorecard.css">
+  <link rel="stylesheet" href="vendor/games-chest-ui/shared-settings.css?v=0.65.1">
+  <link rel="stylesheet" href="vendor/games-chest-ui/shared-undo-redo.css">
+  <link rel="stylesheet" href="vendor/games-chest-ui/shared-victory.css">
+  <link rel="stylesheet" href="vendor/games-chest-ui/contrast-control.css">
+  <link rel="stylesheet" href="vendor/games-chest-ui/classic-control-borders.css">
+  <link rel="stylesheet" href="vendor/games-chest-ui/game-header.css?v=0.25.1">
+  <link rel="stylesheet" href="vendor/games-chest-ui/game-panel.css">
+  <link rel="stylesheet" href="vendor/games-chest-ui/games-chest-menu.css?v=0.63.0">
+  <link rel="stylesheet" href="vendor/games-chest-ui/shared-footer.css">
+  <link rel="stylesheet" href="vendor/games-chest-ui/shared-welcome.css?v=0.65.1">
+  <link rel="stylesheet" href="vendor/games-chest-ui/game-update.css">
+<link rel="stylesheet" href="vendor/games-chest-ui/game-page.css?v=0.61.0">
+<link rel="stylesheet" href="vendor/games-chest-ui/progress-overview.css?v=0.62.0">
+<script src="vendor/games-chest-ui/progress-overview.js?v=0.62.0"></script>
+</head>
+<body class="gc-game-page" data-gc-page-scroll="main">
+<header data-gc-page-part="header" class="gc-theme-header" id="game-header" data-gc-header-inline>
+  <a id="brand" href="./"><img src="farkle.svg" width="40" height="40" alt=""><span data-gc-header-title><span data-text="title">Farkle</span></span></a>
+  <button id="contrast" type="button" aria-pressed="false" aria-label="Wysoki kontrast" data-text="contrast">Kontrast</button>
+  <label for="large-text"><input id="large-text" type="checkbox" aria-label="Większy tekst"><span aria-hidden="true">A+</span></label>
+  <select id="language" aria-label="Język">
+    <option value="pl" lang="pl">Polski</option><option value="en" lang="en">English</option>
+    <option value="de" lang="de">Deutsch</option><option value="es" lang="es">Español</option>
+    <option value="fr" lang="fr">Français</option><option value="it" lang="it">Italiano</option>
+    <option value="uk" lang="uk">Українська</option><option value="ar" lang="ar">العربية</option>
+    <option value="hi" lang="hi">हिन्दी</option><option value="zh-Hans" lang="zh-Hans">简体中文</option>
+  </select>
+  <button id="theme" type="button">Klasyczny</button>
+</header>
+
+<main class="gc-game-page__main" id="game">
+  <a id="local-webapp-install" class="gc-theme-action" data-gc-page-normal-only data-text="prepareWifiInstall" hidden>Przygotuj instalację przez Wi‑Fi</a>
+  <button id="my-progress" data-gc-page-part="progress" type="button" aria-haspopup="dialog" aria-controls="progress"></button>
+  <nav class="game-toolbar" data-gc-page-part="toolbar" id="toolbar">
+    <div id="new-game-controls"></div>
+    <div class="game-tools">
+      <button id="game-picker-button" data-gc-action="games" type="button" aria-haspopup="dialog" aria-controls="game-picker">
+        <svg data-gc-toolbar-icon width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="2" y="2" width="6" height="6" rx="1"/><rect x="12" y="2" width="6" height="6" rx="1"/><rect x="2" y="12" width="6" height="6" rx="1"/><rect x="12" y="12" width="6" height="6" rx="1"/></svg>
+        <span class="toolbar-label" data-gc-toolbar-label data-text="games">Inne gry</span>
+      </button>
+      <button id="undo" data-gc-action="undo" type="button" hidden><span data-gc-toolbar-icon aria-hidden="true">↶</span><span data-gc-toolbar-label></span></button>
+      <button id="redo" data-gc-action="redo" type="button" hidden><span data-gc-toolbar-icon aria-hidden="true">↷</span><span data-gc-toolbar-label></span></button>
+      <button id="fullscreen" data-gc-action="fullscreen" type="button" aria-pressed="false"><span data-gc-toolbar-icon aria-hidden="true">⛶</span><span data-gc-toolbar-label></span></button>
+      <button id="help-button" data-gc-action="help" type="button" aria-haspopup="dialog" aria-controls="help"><span data-gc-toolbar-icon aria-hidden="true">?</span><span data-gc-toolbar-label data-text="help">Jak grać?</span></button>
+      <button id="settings-button" class="shared-settings-button" data-gc-action="settings" type="button" aria-haspopup="dialog" aria-controls="settings"><span data-gc-toolbar-label data-text="settings">Ustawienia</span></button>
+    </div>
+  </nav>
+
+  <div data-gc-page-part="board" class="play-layout">
+    <section class="table-panel" aria-labelledby="goal" data-gc-game-panel>
+      <div class="table-heading">
+        <h1 id="goal">Gra do 10 000</h1>
+        <p class="table-rules">
+          <span id="rule"></span><span id="bust-penalty-rule" data-text="bustPenaltyActive" hidden></span>
+        </p>
+      </div>
+      <div id="table" class="gc-theme-table" data-gc-table-frame>
+        <div id="table-play-area" data-gc-dice-table data-gc-table-oval data-player-count="2">
+          <ul id="scores" class="table-seats" role="list" aria-label="Zapisane punkty" data-gc-table-seats>
+            <li id="seat-0" class="seat" data-seat-position="bottom"><span></span><bdi class="seat-name">Ty</bdi><bdi id="total-0">0</bdi></li>
+            <li id="seat-1" class="seat" data-seat-position="top"><span></span><span class="seat-label"><bdi class="seat-name">Komputer</bdi><bdi class="seat-name-short" aria-hidden="true"></bdi></span><bdi id="total-1">0</bdi></li>
+            <li id="seat-2" class="seat" hidden><span></span><span class="seat-label"><bdi class="seat-name"></bdi><bdi class="seat-name-short" aria-hidden="true"></bdi></span><bdi id="total-2">0</bdi></li>
+            <li id="seat-3" class="seat" hidden><span></span><span class="seat-label"><bdi class="seat-name"></bdi><bdi class="seat-name-short" aria-hidden="true"></bdi></span><bdi id="total-3">0</bdi></li>
+          </ul>
+          <div id="table-summary" class="table-summary">
+            <div class="turn-heading">
+              <p id="turn-label" aria-live="polite">Twoja tura</p>
+              <p id="final-turn" hidden data-text="lastTurn">Ostatnia tura</p>
+            </div>
+            <dl class="turn-points">
+              <div><dt data-text="pool">Pula</dt><dd id="pool">0</dd></div>
+              <div><dt data-text="selection">Wybrane</dt><dd id="selection">—</dd></div>
+            </dl>
+          </div>
+          <div id="table-felt" class="table-felt gc-theme-panel gc-theme-felt" data-gc-table-felt>
+            <div id="held-zone" data-gc-table-held>
+              <p id="held-dice-label" data-text="heldDice">Odłożone kości</p>
+              <div id="held-dice" role="group" aria-labelledby="held-dice-label"></div>
+            </div>
+            <div id="roll-zone" data-gc-table-roll>
+              <div id="dice" role="group"></div>
+              <button id="roll" class="gc-theme-action" type="button" data-text="roll">Rzuć kości</button>
+            </div>
+          </div>
+        </div>
+        <p id="turn-status" role="status"></p>
+      </div>
+      <div class="table-controls">
+        <div id="table-actions" class="table-actions" data-gc-button-frames>
+          <button id="bank" class="gc-theme-action" type="button" data-text="bank" hidden>Zapisz punkty</button>
+          <button id="play-again" class="gc-theme-action" type="button" data-text="newGame" hidden>Nowa gra</button>
+        </div>
+      </div>
+    </section>
+    <section class="scores-panel" aria-labelledby="scores-title" data-gc-game-panel>
+      <h2 id="scores-title" class="gc-scorecard-heading"><button id="scorecard-toggle" class="gc-scorecard-toggle" type="button" aria-controls="card" aria-expanded="false" data-text="scorecard">Karta wyników</button></h2>
+      <table id="card" aria-labelledby="scores-title" data-collapsed></table>
+      <p id="scorecard-earlier" class="scorecard-note" data-text="scorecardEarlier" hidden></p>
+    </section>
+  </div>
+</main>
+
+<footer class="game-footer" data-gc-footer>
+  <section class="support-causes" aria-labelledby="support-title" translate="no">
+    <h2 id="support-title" data-footer-copy="title">Dobra gra może zrobić coś dobrego.</h2>
+    <p data-footer-copy="intro">Jeśli chcesz, wesprzyj pomoc osobom dotkniętym wojną w Ukrainie lub psom i kotom w Gdyni.</p>
+    <div class="support-links">
+      <a href="https://www.pah.org.pl/gdzie-dzialamy/ukraina/" target="_blank" rel="noopener noreferrer"><b aria-hidden="true">🇺🇦</b> <span data-footer-copy="ukraine">Pomoc Ukrainie · PAH</span> <b aria-hidden="true">↗</b></a>
+      <a href="https://ciapkowo.pl/" target="_blank" rel="noopener noreferrer"><b aria-hidden="true">🐾</b> <span data-footer-copy="shelter">Pomoc psom i kotom · Ciapkowo w Gdyni</span> <b aria-hidden="true">↗</b></a>
+    </div>
+    <p class="support-note" data-footer-copy="note">Linki prowadzą do oficjalnych stron organizacji. Nie zbieramy wpłat ani nie pobieramy prowizji.</p>
+  </section>
+  <div class="footer-details">
+    <a id="credits-link" href="credits.html" data-footer-copy="credits" translate="no">Autorzy i licencje</a>
+    <span id="footer-version" translate="no">v0.12.0</span>
+    <span id="save-note" role="status" translate="no"></span>
+  </div>
+</footer>
+
+<dialog id="new-game" class="gc-new-game-dialog">
+  <form class="gc-new-game-dialog__layout" id="new-game-form">
+    <div class="gc-new-game-dialog__header"><h2 data-text="newGame">Nowa gra</h2></div>
+    <div class="gc-new-game-dialog__body new-game-fields">
+      <p id="replacement" data-gc-dialog-warning data-text="abandon" hidden>Nowa gra zakończy bieżącą rozgrywkę i zapisze ją jako przegraną.</p>
+      <label id="straight-field"><span data-text="straightRule">Strit 1–2–3–4–5–6</span>
+        <select id="straight">
+          <option value="false" data-text="straightOff">Bez premii</option>
+          <option value="true" data-text="straightOn">Premia 1500 punktów</option>
+        </select>
+      </label>
+      <div id="bust-penalty-field">
+        <label class="bust-penalty-choice"><input id="bust-penalty" type="checkbox" aria-describedby="bust-penalty-detail">
+          <span data-text="bustPenaltyOption"></span>
+        </label>
+        <small id="bust-penalty-detail"></small>
+      </div>
+      <fieldset id="opponents-field">
+        <legend data-text="opponents">Przeciwnicy komputerowi</legend>
+        <div class="opponent-choices">
+          <div>
+            <input id="opponents-one" type="radio" name="opponents" value="1" checked>
+            <label for="opponents-one" class="gc-new-game-dialog__option" data-number="1">1</label>
+          </div>
+          <div>
+            <input id="opponents-two" type="radio" name="opponents" value="2">
+            <label for="opponents-two" class="gc-new-game-dialog__option" data-number="2">2</label>
+          </div>
+          <div>
+            <input id="opponents-three" type="radio" name="opponents" value="3">
+            <label for="opponents-three" class="gc-new-game-dialog__option" data-number="3">3</label>
+          </div>
+        </div>
+      </fieldset>
+    </div>
+    <div class="gc-new-game-dialog__footer"><div class="gc-new-game-dialog__actions">
+      <button type="button" data-gc-dialog-cancel>Anuluj</button>
+      <button type="submit" class="primary" data-text="start">Zagraj</button>
+    </div></div>
+  </form>
+</dialog>
+
+<dialog id="game-picker" translate="no"></dialog>
+
+<dialog id="settings" class="shared-settings" aria-labelledby="settings-title">
+  <div class="settings-shell">
+    <div class="settings-header"><h2 id="settings-title" data-text="settings">Ustawienia</h2></div>
+    <div class="settings-body">
+      <div class="setting-item" data-gc-settings-undo>
+        <div class="setting-row"><label><input id="undo-enabled" type="checkbox"> <span id="undo-label" data-gc-settings-undo-label></span></label><button class="setting-info gc-dialog-button" type="button" aria-controls="undo-help" aria-expanded="false">ⓘ</button></div>
+        <p id="undo-help" class="setting-description" hidden></p>
+      </div>
+      <div class="setting-item">
+        <div class="setting-row">
+          <label><input id="score-total-on-top" type="checkbox" aria-describedby="score-total-help" checked>
+            <span class="setting-caption"><span data-text="scoreTotalOnTop">Suma na górze karty wyników</span><small class="setting-timing" data-text="appliesNow">Działa od razu</small></span>
+          </label>
+          <button id="score-total-info" class="setting-info gc-dialog-button" type="button" aria-controls="score-total-help" aria-expanded="false">ⓘ</button>
+        </div>
+        <p id="score-total-help" class="setting-description" data-text="scoreTotalHelp" hidden></p>
+      </div>
+      <div class="setting-item">
+        <div class="setting-row">
+          <label><input id="avatars-locked" type="checkbox">
+            <span class="setting-caption"><span id="avatars-lock-label"></span><small class="setting-timing" data-text="appliesNow">Działa od razu</small></span>
+          </label>
+          <button id="avatars-lock-info" class="setting-info gc-dialog-button" type="button" aria-controls="avatars-lock-help" aria-expanded="false">ⓘ</button>
+        </div>
+        <p id="avatars-lock-help" class="setting-description" hidden></p>
+      </div>
+      <div id="welcome-entry"></div>
+      <section class="settings-section" aria-labelledby="backup-heading" data-gc-settings-backup>
+        <h3 id="backup-heading" data-text="backup" data-gc-settings-backup-title></h3>
+        <p data-text="backupHint"></p>
+        <div class="backup-actions">
+          <button id="backup-export" class="gc-dialog-button" type="button" data-text="backupExport" data-gc-settings-export></button>
+          <button id="backup-import" class="gc-dialog-button" type="button" data-text="backupImport" data-gc-settings-import></button>
+        </div>
+        <input id="backup-file" type="file" accept=".json,application/json" hidden>
+        <p id="backup-status" role="status"></p>
+      </section>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="help">
+  <section class="help-section">
+    <h3 data-text="helpFirstTurn"></h3>
+    <p data-text="helpTurnOrder"></p>
+    <ol class="help-steps">
+      <li data-text="helpRoll"></li>
+      <li data-text="helpSelect"></li>
+      <li data-text="helpDecide"></li>
+    </ol>
+    <p data-text="helpBank"></p>
+    <p id="help-bust" data-text="helpBust"></p>
+    <p id="help-bust-penalty" hidden></p>
+  </section>
+  <section class="help-section">
+    <h3 data-text="helpExample"></h3>
+    <ol class="help-steps">
+      <li data-text="helpExampleFirst"></li>
+      <li data-text="helpExampleSecond"></li>
+    </ol>
+  </section>
+  <details class="help-section">
+    <summary data-text="helpScoringTitle"></summary>
+    <p data-text="helpScoring"></p>
+    <p data-text="helpFullSet"></p>
+  </details>
+  <section class="help-section">
+    <h3 data-text="helpFinish"></h3>
+    <p data-text="helpEnd"></p>
+  </section>
+  <p data-save-help></p>
+</dialog>
+
+<dialog id="progress" aria-labelledby="progress-title">
+      <dl class="progress-results">
+        <dt data-text="wins">Wygrane</dt><dd id="wins"></dd>
+        <dt data-text="losses">Przegrane</dt><dd id="losses"></dd>
+        <dt data-text="ties">Remisy</dt><dd id="ties"></dd>
+      </dl>
+    </dialog>
+<dialog id="backup-confirm">
+  <p id="backup-preview" data-gc-confirmation-description></p>
+  <p id="backup-error" role="alert" hidden></p>
+  <footer data-gc-dialog-footer>
+    <button class="gc-dialog-button" type="button" data-text="cancel" data-gc-confirmation-cancel></button>
+    <button id="backup-restore" class="gc-dialog-button primary" type="button" data-text="backupRestore" data-gc-confirmation-accept></button>
+  </footer>
+</dialog>
+<dialog id="theme-gallery"></dialog>
+<script src="vendor/games-chest-ui/shared-preferences.js"></script>
+<script src="vendor/games-chest-ui/shared-progress-backup.js"></script>
+<script src="vendor/games-chest-ui/shared-theme-gallery.js?v=0.64.0"></script>
+<script src="vendor/games-chest-ui/new-game-button.js"></script>
+<script src="vendor/games-chest-ui/game-toolbar.js"></script>
+<script src="vendor/games-chest-ui/dialog-window.js?v=0.63.0"></script>
+<script src="vendor/games-chest-ui/help-dialog.js"></script>
+<script src="vendor/games-chest-ui/new-game-dialog.js?v=0.40.0"></script>
+<script src="vendor/games-chest-ui/shared-victory.js"></script>
+<script src="vendor/games-chest-ui/games-chest-menu.js?v=0.63.0" data-game="farkle"></script>
+<script src="vendor/games-chest-ui/shared-footer.js"></script>
+<script src="vendor/games-chest-ui/shared-welcome.js?v=0.65.1"></script>
+<script id="game-entry" type="module" src="app.mjs?v=0.12.0"
+  data-pwa-install="vendor/games-chest-ui/game-install.js"
+  data-pwa-update="vendor/games-chest-ui/game-update.js"></script>
+</body>
+</html>
