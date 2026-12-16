@@ -113,6 +113,7 @@ let flight
 let computerTimer
 let configuring = false
 let pendingBackup
+let newRewards = []
 
 const t = (id, values) => translate(preferences.language, id, values)
 const number = value => new Intl.NumberFormat(preferences.language).format(value)
@@ -375,9 +376,11 @@ function setPreference(setting, value) {
 }
 
 function record(result) {
-  if (!result || Object.hasOwn(records, matchId)) return
+  if (!result || Object.hasOwn(records, matchId)) return []
   records = { ...records, [matchId]: result }
+  const previous = unlockedThemes
   unlockedThemes = earnedRewards(records, unlockedThemes, round, result)
+  return unlockedThemes.filter(id => !previous.includes(id))
 }
 
 function earlierTurnsUnknown({ match, scoreTurns, earlierTurnsUnknown: unknown }) {
@@ -387,7 +390,7 @@ function earlierTurnsUnknown({ match, scoreTurns, earlierTurnsUnknown: unknown }
 function commitRound(next) {
   round = next
   selection = []
-  record(outcome(round.match))
+  newRewards = record(outcome(round.match))
   save()
   render()
 }
@@ -515,6 +518,17 @@ function message(match, points, nextCount) {
   return nextCount === DICE_COUNT ? t('hotDice') : ''
 }
 
+function renderRewardNotice() {
+  const notice = $('theme-reward-notice')
+  let text = ''
+  if (!flight && newRewards.length) {
+    const names = new Intl.ListFormat(preferences.language).format(
+      newRewards.map(id => catalogue.name(id, preferences.language)))
+    text = t(newRewards.length === 1 ? 'themeUnlocked' : 'themesUnlocked', { names })
+  }
+  if (notice.textContent !== text) notice.textContent = text
+}
+
 function render() {
   const { match, layout } = round
   const { turn, player, scores, lastTurn, finalBy } = match
@@ -561,6 +575,7 @@ function render() {
   $('pool').textContent = number(flight?.pool ?? turn?.pool ?? 0)
   $('selection').textContent = points === null ? '—' : '+' + number(points)
   $('turn-status').textContent = message(match, points, nextCount)
+  renderRewardNotice()
   const rollButton = $('roll')
   const bankButton = $('bank')
   const felt = $('table-felt')

@@ -187,6 +187,9 @@ h2 { font-size: 1.15rem; }
   overflow-wrap: anywhere;
 }
 #turn-label, #final-turn { font-weight: 750; }
+#theme-reward-notice { font-weight: 750; overflow-wrap: anywhere; }
+#theme-reward-notice:empty { position: absolute; }
+.table-summary:has(#theme-reward-notice:not(:empty)) :is(.turn-heading, .turn-points) { display: none; }
 .turn-points {
   margin: 0;
 }
@@ -394,6 +397,9 @@ h2 { font-size: 1.15rem; }
     gap: .28rem;
     contain: size;
     overflow: auto;
+  }
+  .table-controls:has(#theme-reward-notice:not(:empty)) {
+    grid-template-rows: minmax(3.45rem, max-content) max-content;
   }
   .table-actions {
     display: grid;
