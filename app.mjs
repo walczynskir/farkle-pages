@@ -9,7 +9,7 @@ import { mountDiceRenderer } from './vendor/games-chest-ui/die-renderer.mjs'
 import { mountGameHeader } from './vendor/games-chest-ui/game-header.js'
 import { withPlayerTurnIndicator } from './vendor/games-chest-ui/player-avatar.js'
 import { mountHistoryPanel } from './vendor/games-chest-ui/history-panel.js'
-import { mountScorecard } from './vendor/games-chest-ui/scorecard.js'
+import { mountScorecard } from './vendor/games-chest-ui/scorecard.js?v=0.79.1'
 import { avatarEditingText, createAvatarEditor } from './vendor/games-chest-ui/shared-player-editor.js'
 import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=0.58.1'
 import { createUndoHistory, renderUndoButtons, undoRedoText } from './vendor/games-chest-ui/shared-undo-redo.js'
@@ -379,8 +379,12 @@ function renderScorecard() {
   panels.update('scores-panel', () => {
     scorecard.configure({
       categoryLabel: t('scorecardRound'),
+      adaptiveHeaders: true,
       columns: scores.map((_, index) => ({
         label: playerName(index),
+        shortLabel: index !== HUMAN && scores.length > 2 && !names[index]
+          ? t('opponentShort', { n: number(index) }) : undefined,
+        truncateLabel: Boolean(names[index]),
         highlight: index === HUMAN,
       })),
       categories,
