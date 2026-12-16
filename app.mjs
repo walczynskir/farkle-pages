@@ -522,7 +522,12 @@ function message(match, points, nextCount) {
     const bonus = rollBonus(turn.dice, match)
     if (bonus) return t(bonus.kind === 'straight' ? 'chooseStraight' : 'chooseThreePairs', { points: number(bonus.points) })
   }
-  if (points === null) return t(selection.length ? 'invalid' : 'chooseDice')
+  if (points === null) {
+    if (selection.length === turn.slots.length && turn.slots.length < DICE_COUNT && rollBonus(turn.dice, match)) {
+      return t('bonusSameRoll')
+    }
+    return t(selection.length ? 'invalid' : 'chooseDice')
+  }
   const missing = minimumToBank(match) - turn.pool - points
   if (missing > 0) return t('belowMinimum', { points: number(missing) })
   return nextCount === DICE_COUNT ? t('hotDice') : ''
