@@ -3,7 +3,9 @@ import {
   minimumToBank, outcome, roll, scoreSelection, setAside, TARGET, winningPlayers,
 } from './src/engine.mjs'
 import { computerStep } from './src/computer.mjs'
-import { scoreThreePairs } from './src/scoring.mjs'
+import {
+  DEFAULT_STRAIGHT_POINTS, DEFAULT_THREE_PAIRS_POINTS, isBonusPoints, MAX_BONUS_POINTS, POINT_UNIT, rollBonus, scoringBonuses,
+} from './src/scoring.mjs'
 import { dieFace, mountDiceView } from './vendor/games-chest-ui/dice-view.mjs'
 import { getInitialDiceLayout, placeDie, scatterDice } from './vendor/games-chest-ui/dice-motion.mjs'
 import { mountDiceRenderer } from './vendor/games-chest-ui/die-renderer.mjs'
@@ -26,18 +28,21 @@ const initialLayout = getInitialDiceLayout(DICE_COUNT)
 const PLAYER_NAME_LIMIT = 16
 const defaults = {
   language: 'pl', theme: 'classic', large: false, contrast: false, undo: false,
-  bonusStraight: false, bustPenalty: false, opponents: 1, scoreTotalOnTop: true, avatarsLocked: false, names: [],
+  bonusStraight: false, straightPoints: DEFAULT_STRAIGHT_POINTS,
+  bonusThreePairs: false, threePairsPoints: DEFAULT_THREE_PAIRS_POINTS,
+  bustPenalty: false, opponents: 1, scoreTotalOnTop: true, avatarsLocked: false, names: [],
 }
 const resultKeys = ['wins', 'losses', 'ties']
 const isBoolean = value => typeof value === 'boolean'
 const areNames = value => Array.isArray(value) && value.length <= MAX_OPPONENTS + 1
   && value.every(name => typeof name === 'string' && name.length <= PLAYER_NAME_LIMIT)
 const idPattern = /^(?:[a-f\d]{32}|[a-f\d]{8}(?:-[a-f\d]{4}){3}-[a-f\d]{12})$/i
+const bonusValidators = { bonusStraight: isBoolean, straightPoints: isBonusPoints, bonusThreePairs: isBoolean, threePairsPoints: isBonusPoints }
 const backupSchema = {
   game: 'farkle',
   languages,
   options: {
-    undo: isBoolean, bonusStraight: isBoolean, bustPenalty: isBoolean, hideWelcome: isBoolean,
+    undo: isBoolean, bustPenalty: isBoolean, hideWelcome: isBoolean, ...bonusValidators,
     opponents: isOpponentCount, scoreTotalOnTop: isBoolean,
     avatarsLocked: isBoolean, names: areNames,
   },
@@ -55,8 +60,17 @@ function createMatchId() {
     word => word.toString(16).padStart(8, '0')).join('')
 }
 
+function restoreRound(snapshot, legacyThreePairs = true) {
+  if (Object.hasOwn(snapshot.match, 'bonusThreePairs')) return snapshot
+  return { ...snapshot, match: { ...snapshot.match, bonusThreePairs: legacyThreePairs,
+    straightPoints: DEFAULT_STRAIGHT_POINTS, threePairsPoints: DEFAULT_THREE_PAIRS_POINTS } }
+}
+
 const saved = read(key)
 let preferences = { ...defaults, ...saved?.preferences }
+for (const [name, valid] of Object.entries(bonusValidators)) {
+  if (!valid(preferences[name])) preferences[name] = defaults[name]
+}
 if (!languages.includes(preferences.language)) preferences.language = 'pl'
 if (!themeIds.includes(preferences.theme)) preferences.theme = 'classic'
 if (!isOpponentCount(preferences.opponents)) preferences.opponents = defaults.opponents
@@ -68,8 +82,8 @@ let records = saved?.records ?? {}
 const savedScores = saved?.round?.match?.scores
 const savedRound = Array.isArray(savedScores) && isOpponentCount(savedScores.length - 1)
   && saved.round.layout?.length === DICE_COUNT
-let round = savedRound ? saved.round : { match: createGame(preferences), layout: initialLayout, scoreTurns: [] }
 let started = savedRound && saved.started === true
+let round = savedRound ? restoreRound(saved.round, started) : { match: createGame(preferences), layout: initialLayout, scoreTurns: [] }
 let matchId = savedRound && idPattern.test(saved.matchId) ? saved.matchId : createMatchId()
 let selection = Array.isArray(saved?.selection) && round.match.player === HUMAN && round.match.turn?.needsSelection
   ? [...new Set(saved.selection)].filter(slot => round.match.turn.slots.includes(slot)) : []
@@ -77,6 +91,10 @@ const history = createUndoHistory(savedRound ? saved.history : undefined)
 const undoButtons = { undo: $('undo'), redo: $('redo') }
 const newGameForm = $('new-game-form')
 const opponentOptions = newGameForm.elements.opponents
+const bonusOptions = [
+  { toggle: $('straight'), input: $('straight-points'), enabled: 'bonusStraight', points: 'straightPoints' },
+  { toggle: $('three-pairs'), input: $('three-pairs-points'), enabled: 'bonusThreePairs', points: 'threePairsPoints' },
+]
 const seats = [...$('scores').children]
 const clockwiseSeats = {
   2: ['bottom', 'top'],
@@ -293,6 +311,7 @@ function refreshAppearance() {
   updateTheme(catalogue.name(preferences.theme, preferences.language), t('theme'))
   $('theme').querySelector('.gc-theme-swatch').dataset.gcPalette = catalogue.palette(preferences.theme)
   $('goal').textContent = t('goal', { target: number(TARGET) })
+  $('bonus-range').textContent = t('bonusRange', { min: number(POINT_UNIT), max: number(MAX_BONUS_POINTS) })
 }
 
 function serialize(nextPreferences = preferences, nextRecords = records) {
@@ -447,16 +466,14 @@ function message(match, points, nextCount) {
   }
   if (player !== HUMAN) return ''
   if (!turn.rolls) return t('opening', { points: number(minimumToBank(match)) })
-  if (points === null) {
-    if (turn.needsSelection && turn.slots.length === DICE_COUNT) {
-      const pairs = scoreThreePairs(turn.dice)
-      if (pairs !== null) return t('chooseThreePairs', { points: number(pairs) })
-    }
-    return t(selection.length ? 'invalid' : 'chooseDice')
+  if (turn.needsSelection && turn.slots.length === DICE_COUNT && selection.length < DICE_COUNT) {
+    const bonus = rollBonus(turn.dice, match)
+    if (bonus) return t(bonus.kind === 'straight' ? 'chooseStraight' : 'chooseThreePairs', { points: number(bonus.points) })
   }
-  if (nextCount === DICE_COUNT) return t('hotDice')
+  if (points === null) return t(selection.length ? 'invalid' : 'chooseDice')
   const missing = minimumToBank(match) - turn.pool - points
-  return missing > 0 ? t('belowMinimum', { points: number(missing) }) : ''
+  if (missing > 0) return t('belowMinimum', { points: number(missing) })
+  return nextCount === DICE_COUNT ? t('hotDice') : ''
 }
 
 function render() {
@@ -489,7 +506,10 @@ function render() {
     $('total-' + index).textContent = number(scores[index])
   }
   if (!flight) renderScorecard()
-  $('rule').textContent = t(match.bonusStraight ? 'tableStraightOn' : 'tableStraightOff')
+  const [straight, pairs] = scoringBonuses(match)
+  $('rule').textContent = t(straight ? 'tableStraightOn' : 'tableStraightOff', { points: number(straight) })
+  $('three-pairs-rule').textContent = t(pairs ? 'tableThreePairsOn' : 'tableThreePairsOff', { points: number(pairs) })
+  $('help-bonuses').textContent = [$('rule').textContent, $('three-pairs-rule').textContent].join(' · ')
   $('bust-penalty-rule').hidden = !match.bustPenalty
   $('help-bust').hidden = Boolean(match.bustPenalty)
   $('help-bust-penalty').hidden = !match.bustPenalty
@@ -588,24 +608,42 @@ async function playComputer() {
   scheduleComputer()
 }
 
+function updateBonusFields() {
+  for (const { toggle, input } of bonusOptions) {
+    input.disabled = !configuring || !toggle.checked
+    input.closest('label').hidden = input.disabled
+  }
+  $('bonus-range').hidden = bonusOptions.every(({ input }) => input.disabled)
+}
+
+for (const { toggle, input } of bonusOptions) {
+  input.min = input.step = POINT_UNIT
+  input.max = MAX_BONUS_POINTS
+  toggle.addEventListener('change', updateBonusFields)
+}
+
 function showNewGame(opener, options) {
   configuring = options
-  $('straight-field').hidden = !options
+  $('scoring-options').hidden = !options
   $('bust-penalty-field').hidden = !options
   $('opponents-field').hidden = !options
-  $('straight').value = String(preferences.bonusStraight)
+  for (const { toggle, input, enabled, points } of bonusOptions) {
+    toggle.checked = preferences[enabled]
+    input.value = preferences[points]
+  }
+  updateBonusFields()
   $('bust-penalty').checked = preferences.bustPenalty
   opponentOptions.value = String(preferences.opponents)
   $('replacement').hidden = !started || !round.match.turn
   openNewGame({ opener, initialFocus: options ? $('straight') : $('new-game').querySelector('[data-gc-dialog-cancel]') })
 }
 
-function startGame({ bonusStraight = preferences.bonusStraight, bustPenalty = preferences.bustPenalty,
-  opponents = preferences.opponents } = {}) {
+function startGame(options = {}) {
   panels.reset()
-  const match = createGame({ bonusStraight, bustPenalty, opponents })
+  const nextPreferences = { ...preferences, ...options }
+  const match = createGame(nextPreferences)
   if (started && round.match.turn) record('losses')
-  preferences = { ...preferences, bonusStraight, bustPenalty, opponents }
+  preferences = nextPreferences
   started = false
   matchId = createMatchId()
   history.clear()
@@ -618,7 +656,7 @@ function restoreHistory(move) {
   if (flight || (round.match.turn && round.match.player !== HUMAN)) return
   const snapshot = history[move](round)
   if (!snapshot) return
-  commitRound(snapshot)
+  commitRound(restoreRound(snapshot))
   focusAction()
   scheduleComputer()
 }
@@ -649,7 +687,8 @@ async function prepareBackup(file) {
     const text = await file.text()
     const options = JSON.parse(text)?.configuration?.options ?? {}
     const validators = { ...backupSchema.options }
-    for (const name of ['opponents', 'scoreTotalOnTop', 'avatarsLocked', 'names', 'bustPenalty']) {
+    for (const name of ['opponents', 'scoreTotalOnTop', 'avatarsLocked', 'names', 'bustPenalty',
+      'bonusThreePairs', 'straightPoints', 'threePairsPoints']) {
       if (!Object.hasOwn(options, name)) delete validators[name]
     }
     const parsed = GamesChestBackup.parse(text, { ...backupSchema, options: validators })
@@ -668,6 +707,9 @@ function applyBackup() {
   if (!pendingBackup) return false
   const { hideWelcome, ...imported } = pendingBackup.preferences
   const newPreferences = { ...preferences, ...imported,
+    bonusThreePairs: imported.bonusThreePairs ?? defaults.bonusThreePairs,
+    straightPoints: imported.straightPoints ?? defaults.straightPoints,
+    threePairsPoints: imported.threePairsPoints ?? defaults.threePairsPoints,
     theme: themeIds.includes(imported.theme) ? imported.theme : preferences.theme }
   const newRecords = { ...pendingBackup.progress.results, ...records }
   try {
@@ -710,12 +752,13 @@ function updateFullscreen() {
 newGameForm.addEventListener('submit', event => {
   event.preventDefault()
   if (flight) return
+  const rules = { bustPenalty: $('bust-penalty').checked, opponents: Number(opponentOptions.value) }
+  for (const { toggle, input, enabled, points } of bonusOptions) {
+    rules[enabled] = toggle.checked
+    rules[points] = input.disabled ? preferences[points] : input.valueAsNumber
+  }
   $('new-game').close()
-  startGame(configuring ? {
-    bonusStraight: $('straight').value === 'true',
-    bustPenalty: $('bust-penalty').checked,
-    opponents: Number(opponentOptions.value),
-  } : undefined)
+  startGame(configuring ? rules : undefined)
 })
 $('play-again').addEventListener('click', () => startGame())
 $('roll').addEventListener('click', () => playerAction('roll'))

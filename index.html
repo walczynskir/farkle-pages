@@ -18,7 +18,7 @@
   <link rel="stylesheet" href="vendor/games-chest-ui/dice-table.css?v=0.78.2">
   <link rel="stylesheet" href="vendor/games-chest-ui/player-avatar.css?v=0.69.0">
   <link rel="stylesheet" href="vendor/games-chest-ui/shared-player-editor.css">
-  <link rel="stylesheet" href="game.css?v=0.13.3">
+  <link rel="stylesheet" href="game.css?v=0.14.0">
   <link rel="stylesheet" href="vendor/games-chest-ui/shared-game.css">
   <link rel="stylesheet" href="vendor/games-chest-ui/shared-theme-components.css?v=0.25.1">
   <link rel="stylesheet" href="vendor/games-chest-ui/shared-theme-gallery.css?v=0.64.0">
@@ -82,7 +82,7 @@
     <div class="table-heading">
       <h1 id="goal">Gra do 10 000</h1>
       <p class="table-rules">
-        <span id="rule"></span><span id="bust-penalty-rule" data-text="bustPenaltyActive" hidden></span>
+        <span id="rule"></span><span id="three-pairs-rule"></span><span id="bust-penalty-rule" data-text="bustPenaltyActive" hidden></span>
       </p>
     </div>
     <div id="table" class="gc-theme-table" data-gc-table-frame>
@@ -151,7 +151,7 @@
   </section>
   <div class="footer-details">
     <a id="credits-link" href="credits.html" data-footer-copy="credits" translate="no">Autorzy i licencje</a>
-    <span id="footer-version" translate="no">v0.13.4</span>
+    <span id="footer-version" translate="no">v0.14.0</span>
     <span id="save-note" role="status" translate="no"></span>
   </div>
 </footer>
@@ -161,14 +161,24 @@
     <div class="gc-new-game-dialog__header"><h2 data-text="newGame">Nowa gra</h2></div>
     <div class="gc-new-game-dialog__body new-game-fields">
       <p id="replacement" data-gc-dialog-warning data-text="abandon" hidden>Nowa gra zakończy bieżącą rozgrywkę i zapisze ją jako przegraną.</p>
-      <label id="straight-field"><span data-text="straightRule">Strit 1–2–3–4–5–6</span>
-        <select id="straight">
-          <option value="false" data-text="straightOff">Bez premii</option>
-          <option value="true" data-text="straightOn">Premia 1500 punktów</option>
-        </select>
-      </label>
+      <fieldset id="scoring-options">
+        <legend data-text="bonusCombinations">Układy dodatkowe</legend>
+        <label class="rule-choice"><input id="straight" type="checkbox">
+          <span data-text="straightRule">Strit 1–2–3–4–5–6</span>
+        </label>
+        <label class="bonus-points" hidden><span data-text="straightPoints">Punkty za strita</span>
+          <input id="straight-points" type="number" inputmode="numeric" aria-describedby="bonus-range" required disabled>
+        </label>
+        <label class="rule-choice"><input id="three-pairs" type="checkbox">
+          <span data-text="threePairsRule">Trzy różne pary</span>
+        </label>
+        <label class="bonus-points" hidden><span data-text="threePairsPoints">Punkty za trzy pary</span>
+          <input id="three-pairs-points" type="number" inputmode="numeric" aria-describedby="bonus-range" required disabled>
+        </label>
+        <small id="bonus-range" hidden></small>
+      </fieldset>
       <div id="bust-penalty-field">
-        <label class="bust-penalty-choice"><input id="bust-penalty" type="checkbox" aria-describedby="bust-penalty-detail">
+        <label class="rule-choice"><input id="bust-penalty" type="checkbox" aria-describedby="bust-penalty-detail">
           <span data-text="bustPenaltyOption"></span>
         </label>
         <small id="bust-penalty-detail"></small>
@@ -264,6 +274,8 @@
   <details class="help-section">
     <summary data-text="helpScoringTitle"></summary>
     <p data-text="helpScoring"></p>
+    <p id="help-bonuses"></p>
+    <p data-text="helpBonusOptions"></p>
     <p data-text="helpFullSet"></p>
   </details>
   <section class="help-section">
@@ -301,7 +313,7 @@
 <script src="vendor/games-chest-ui/games-chest-menu.js?v=0.63.0" data-game="farkle"></script>
 <script src="vendor/games-chest-ui/shared-footer.js"></script>
 <script src="vendor/games-chest-ui/shared-welcome.js?v=0.65.1"></script>
-<script id="game-entry" type="module" src="app.mjs?v=0.13.4"
+<script id="game-entry" type="module" src="app.mjs?v=0.14.0"
   data-pwa-install="vendor/games-chest-ui/game-install.js"
   data-pwa-update="vendor/games-chest-ui/game-update.js"></script>
 </body>

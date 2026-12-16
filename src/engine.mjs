@@ -1,4 +1,6 @@
-import { DICE_COUNT, scoreDice, scoringSelections } from './scoring.mjs'
+import {
+  DEFAULT_STRAIGHT_POINTS, DEFAULT_THREE_PAIRS_POINTS, DICE_COUNT, isBonusPoints, scoreDice, scoringSelections,
+} from './scoring.mjs'
 
 export { DICE_COUNT }
 export const TARGET = 10000
@@ -18,11 +20,17 @@ export function isOpponentCount(count) {
   return Number.isInteger(count) && count >= 1 && count <= MAX_OPPONENTS
 }
 
-export function createGame({ bonusStraight = false, bustPenalty = false, difficulty = DEFAULT_DIFFICULTY, opponents = 1 } = {}) {
+export function createGame({ bonusStraight = false, bonusThreePairs = false,
+  straightPoints = DEFAULT_STRAIGHT_POINTS, threePairsPoints = DEFAULT_THREE_PAIRS_POINTS,
+  bustPenalty = false, difficulty = DEFAULT_DIFFICULTY, opponents = 1 } = {}) {
   if (!DIFFICULTIES.includes(difficulty)) throw new RangeError('Unknown computer difficulty')
   if (!isOpponentCount(opponents)) throw new RangeError('Choose one to three computer opponents')
+  if (!isBonusPoints(straightPoints) || !isBonusPoints(threePairsPoints)) throw new RangeError('Invalid bonus points')
   return {
     bonusStraight: bonusStraight === true,
+    bonusThreePairs: bonusThreePairs === true,
+    straightPoints,
+    threePairsPoints,
     bustPenalty: bustPenalty === true,
     difficulty,
     scores: Array(opponents + 1).fill(0),

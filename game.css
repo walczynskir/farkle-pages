@@ -91,7 +91,7 @@ h2 { font-size: 1.15rem; }
   color: var(--muted);
   line-height: 1.25;
 }
-#bust-penalty-rule:not([hidden])::before { content: ' · '; }
+.table-rules > span + span:not([hidden])::before { content: ' · '; }
 #table {
   --table-ink: var(--ink);
   color: var(--table-ink);
@@ -218,7 +218,25 @@ h2 { font-size: 1.15rem; }
   #table > #turn-status { block-size: calc(3lh + .55rem); }
 }
 .new-game-fields, .new-game-fields label { display: grid; gap: .65rem; }
-.new-game-fields .bust-penalty-choice { display: flex; align-items: center; min-block-size: 44px; cursor: pointer; }
+.new-game-fields .rule-choice { display: flex; align-items: center; min-block-size: 44px; cursor: pointer; }
+#scoring-options { min-inline-size: 0; margin: 0; padding: 0; border: 0; }
+#scoring-options legend { padding: 0; }
+#scoring-options .bonus-points {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-block-end: .3rem;
+}
+.bonus-points input {
+  inline-size: 9ch;
+  min-block-size: 44px;
+  padding-inline: .35em;
+  font: inherit;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--palette-control-line);
+  border-radius: var(--palette-control-radius);
+}
 #opponents-field { min-inline-size: 0; margin: 0; padding: 0; border: 0; }
 #opponents-field legend { margin-block-end: .4rem; padding: 0; }
 .opponent-choices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .4rem; }
