@@ -544,10 +544,11 @@ function render() {
   const { turn, player, scores, lastTurn, finalBy } = match
   const human = Boolean(turn && player === HUMAN)
   const points = scoreSelection(match, selection)
+  const bankPoints = (turn?.pool ?? 0) + (points ?? 0)
   const nextCount = turn ? (turn.slots.length - (points === null ? 0 : selection.length) || DICE_COUNT) : 0
   const ready = Boolean(human && !flight && (!turn.needsSelection || points !== null))
   const bankable = ready && (turn.needsSelection
-    ? turn.pool + points >= minimumToBank(match)
+    ? bankPoints >= minimumToBank(match)
     : canBank(match))
   const active = flight?.player ?? (turn ? player : null)
   const winners = flight ? [] : winningPlayers(match)
@@ -594,6 +595,7 @@ function render() {
   felt.toggleAttribute('data-can-roll', ready)
   bankButton.hidden = !human || !turn.rolls
   bankButton.disabled = !bankable
+  bankButton.textContent = ready && bankPoints > 0 ? t('bankAmount', { points: number(bankPoints) }) : t('bank')
   rollButton.textContent = turn?.rolls ? t('rerollCount', { n: number(nextCount) }) : t('roll')
   $('play-again').hidden = Boolean(turn)
 

@@ -72,6 +72,7 @@ const text = {
   pool: 'Pula|Pool|Runde|Turno|Tour|Turno|За хід|نقاط الدور|बारी|本回合',
   selection: 'Wybrane|Selected|Auswahl|Selección|Sélection|Scelti|Вибір|المحدد|चयन|已选',
   bank: 'Zapisz punkty|Bank points|Punkte sichern|Guardar puntos|Garder les points|Salva i punti|Записати очки|احفظ النقاط|अंक जमा करें|存入分数',
+  bankAmount: 'Zapisz {points} pkt|Bank {points} points|{points} Punkte sichern|Guardar {points} puntos|Garder {points} points|Salva {points} punti|Записати {points} очок|احفظ {points} نقطة|{points} अंक जमा करें|存入 {points} 分',
   rerollCount: 'Rzuć kośćmi ({n})|Roll dice ({n})|Würfeln ({n})|Lanzar dados ({n})|Lancer les dés ({n})|Tira i dadi ({n})|Кинути кубики ({n})|ارمِ النرد ({n})|पासे फेंकें ({n})|掷骰子（{n}）',
   lastTurn: 'Ostatnia tura|Final turn|Letzter Zug|Último turno|Dernier tour|Ultimo turno|Останній хід|الدور الأخير|अंतिम बारी|最后一回合',
   humanTurn: 'Twoja tura|Your turn|Du bist am Zug|Tu turno|À vous de jouer|Il tuo turno|Ваш хід|دورك|आपकी बारी|你的回合',
