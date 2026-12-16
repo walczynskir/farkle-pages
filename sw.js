@@ -1,5 +1,5 @@
-const release = "0.13.0"
-const revision = "a4699e32d6d6779c"
+const release = "0.13.1"
+const revision = "8074d83ddba306c1"
 const files = [
   "UI-NOTICES.md",
   "app.mjs",

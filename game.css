@@ -57,10 +57,6 @@ h2 { font-size: 1.15rem; }
   text-decoration: none;
 }
 .credits { max-inline-size: var(--gc-game-header-max-width); margin-inline: auto; padding: .75rem; }
-#game:is(:fullscreen, .expanded) {
-  --gc-page-fullscreen-rows: auto minmax(0, 1fr);
-  padding-block-end: var(--gc-history-bar-size, 44px);
-}
 #game:is(:fullscreen, .expanded) > * { max-inline-size: 1120px; margin-inline: auto; }
 
 #card {
@@ -297,26 +293,23 @@ h2 { font-size: 1.15rem; }
     white-space: nowrap;
   }
 }
-/* Let the table take the space between the toolbar, actions and score bar. */
-#game:is(:fullscreen, .expanded) .table-panel {
-  grid-template-rows: auto minmax(0, 1fr) auto;
-  min-block-size: 0;
-  max-block-size: 40rem;
-  align-self: safe center;
-  block-size: 100%;
-}
-#game:is(:fullscreen, .expanded) #table {
-  min-block-size: 0;
-  grid-template-rows: minmax(0, 1fr) auto;
-}
 #game:is(:fullscreen, .expanded) #table-play-area {
-  min-block-size: 0;
-  --gc-table-rows:
-    [table-top] calc(var(--avatar-size) + 8px)
-    [table-top-end] var(--turn-heading-height)
-    [table-play] minmax(0, 1fr)
-    [table-bottom] calc(var(--avatar-size) + 8px) [table-end];
-  --felt-height: 100%;
+  --gc-table-bottom-gap: 8px;
+  --top-seat-gap: 8px;
+}
+@media (orientation: landscape) {
+  #game:is(:fullscreen, .expanded) .table-panel {
+    grid-template-rows: auto minmax(0, 1fr) auto;
+  }
+  #game:is(:fullscreen, .expanded) #table {
+    min-block-size: 0;
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+  #game:is(:fullscreen, .expanded) #table-play-area {
+    min-block-size: 0;
+    --felt-height: 100%;
+    --gc-table-play-row: minmax(0, 1fr);
+  }
 }
 @media (max-height: 800px) {
   .gc-game-page[data-gc-page-fullscreen] {
@@ -325,7 +318,6 @@ h2 { font-size: 1.15rem; }
   }
   #game:is(:fullscreen, .expanded) .table-panel {
     grid-template-rows: minmax(0, 1fr) auto;
-    max-block-size: 35rem;
     gap: .25rem;
     padding-block: .25rem;
   }
