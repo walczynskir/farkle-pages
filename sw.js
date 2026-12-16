@@ -1,13 +1,13 @@
-const release = "0.12.1"
-const revision = "cf31369bd93b4bc5"
+const release = "0.12.2"
+const revision = "1672559c7e292a1f"
 const files = [
   "UI-NOTICES.md",
   "app.mjs",
   "credits.html",
-  "farkle.svg",
+  "farkle-favicon.png",
+  "farkle-icon-192.png",
+  "farkle-icon-512.png",
   "game.css",
-  "icon-192.png",
-  "icon-512.png",
   "index.html",
   "manifest.webmanifest",
   "src/computer-plan.mjs",
