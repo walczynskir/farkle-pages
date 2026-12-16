@@ -3,6 +3,7 @@ import {
   minimumToBank, outcome, roll, scoreSelection, setAside, TARGET, winningPlayers,
 } from './src/engine.mjs'
 import { computerStep } from './src/computer.mjs'
+import { scoreThreePairs } from './src/scoring.mjs'
 import { dieFace, mountDiceView } from './vendor/games-chest-ui/dice-view.mjs'
 import { getInitialDiceLayout, placeDie, scatterDice } from './vendor/games-chest-ui/dice-motion.mjs'
 import { mountDiceRenderer } from './vendor/games-chest-ui/die-renderer.mjs'
@@ -446,8 +447,13 @@ function message(match, points, nextCount) {
   }
   if (player !== HUMAN) return ''
   if (!turn.rolls) return t('opening', { points: number(minimumToBank(match)) })
-  if (!selection.length) return t('chooseDice')
-  if (points === null) return t('invalid')
+  if (points === null) {
+    if (turn.needsSelection && turn.slots.length === DICE_COUNT) {
+      const pairs = scoreThreePairs(turn.dice)
+      if (pairs !== null) return t('chooseThreePairs', { points: number(pairs) })
+    }
+    return t(selection.length ? 'invalid' : 'chooseDice')
+  }
   if (nextCount === DICE_COUNT) return t('hotDice')
   const missing = minimumToBank(match) - turn.pool - points
   return missing > 0 ? t('belowMinimum', { points: number(missing) }) : ''
