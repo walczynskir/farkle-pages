@@ -737,8 +737,7 @@ function applyBackup() {
 function updateFullscreen() {
   const active = document.fullscreenElement === $('game') || $('game').classList.contains('expanded')
   document.body.toggleAttribute('data-gc-page-fullscreen', active)
-  const controlRail = active && compactLandscape.matches
-  const summaryAnchor = $(controlRail ? 'table-actions' : 'table-felt')
+  const summaryAnchor = $(compactLandscape.matches ? 'table-actions' : 'turn-status')
   const summary = $('table-summary')
   if (summary.nextElementSibling !== summaryAnchor) summaryAnchor.before(summary)
   const button = $('fullscreen')

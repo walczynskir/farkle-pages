@@ -96,7 +96,12 @@ h2 { font-size: 1.15rem; }
   --table-ink: var(--ink);
   color: var(--table-ink);
 }
-#table-play-area { --turn-heading-height: 2.25rem; }
+#table-play-area {
+  --gc-table-rows:
+    [table-top] calc(var(--avatar-size) + var(--top-seat-gap))
+    [table-top-end table-play] var(--gc-table-play-row, var(--felt-height))
+    [table-bottom] calc(var(--avatar-size) + var(--gc-table-bottom-gap, 2.2rem)) [table-end];
+}
 :root[data-gc-palette="classic"] #table { --table-ink: var(--palette-primary-ink); }
 :root[data-gc-palette="contrast"] #table .seat :is(.seat-label, bdi) {
   paint-order: stroke fill;
@@ -147,8 +152,13 @@ h2 { font-size: 1.15rem; }
 }
 .seat-avatar .player-avatar-button { pointer-events: auto; }
 .seat-avatar .player-avatar-button:focus-visible { outline-color: var(--table-ink); }
+#table-feedback {
+  grid-area: table-end / table-start / auto / table-end;
+  min-inline-size: 0;
+}
+#table-feedback:has(> .table-summary) { padding-block-start: .25rem; }
+#table-feedback > .table-summary { block-size: 2.25rem; }
 .table-summary {
-  grid-area: table-top-end / table-start / table-play / table-end;
   display: flex;
   flex-wrap: wrap;
   align-content: safe center;
@@ -214,8 +224,8 @@ h2 { font-size: 1.15rem; }
   border-color: var(--palette-primary-ink);
 }
 @container gc-dice-table (inline-size < 19rem) {
-  #table-play-area { --turn-heading-height: 3.45rem; }
-  #table > #turn-status { block-size: calc(3lh + .55rem); }
+  #table-feedback > .table-summary { block-size: 3.45rem; }
+  #table-feedback > #turn-status { block-size: calc(3lh + .55rem); }
 }
 .new-game-fields, .new-game-fields label { display: grid; gap: .65rem; }
 .new-game-fields .rule-choice { display: flex; align-items: center; min-block-size: 44px; cursor: pointer; }
@@ -344,11 +354,14 @@ h2 { font-size: 1.15rem; }
   #game:is(:fullscreen, .expanded) #table-play-area { row-gap: .12rem; }
 }
 @media (orientation: landscape) and (max-height: 480px) {
-  #game:is(:fullscreen, .expanded) .table-panel {
-    grid-template-rows: minmax(0, 1fr);
+  .table-panel {
     grid-template-columns: minmax(0, 1fr) minmax(6.6rem, 22%);
     align-items: stretch;
     gap: .22rem .45rem;
+  }
+  .table-heading { grid-column: 1 / -1; }
+  #game:is(:fullscreen, .expanded) .table-panel {
+    grid-template-rows: minmax(0, 1fr);
     padding: .25rem .4rem;
   }
   #game:is(:fullscreen, .expanded) #table {
@@ -356,7 +369,6 @@ h2 { font-size: 1.15rem; }
     padding-block: .15rem;
   }
   #game:is(:fullscreen, .expanded) #table-play-area {
-    --turn-heading-height: 0px;
     --gc-table-rows:
       [table-top] 40px [table-top-end table-play] minmax(0, 1fr) [table-bottom] 40px [table-end];
     row-gap: 0;
@@ -365,26 +377,23 @@ h2 { font-size: 1.15rem; }
   #game:is(:fullscreen, .expanded) .seat-avatar { margin-block: 0; }
   #game:is(:fullscreen, .expanded) :is(.seat-name, .seat-name-short) { font-size: .73rem; }
   #game:is(:fullscreen, .expanded) .seat > bdi:not(.seat-name) { font-size: .88rem; }
-  #game:is(:fullscreen, .expanded) .table-summary {
-    grid-area: auto;
-    gap: .15rem;
-  }
-  #game:is(:fullscreen, .expanded) .turn-points dd { font-size: .92rem; overflow-wrap: anywhere; }
-  #game:is(:fullscreen, .expanded) .table-controls {
+  .table-summary { gap: .15rem; }
+  .turn-points dd { font-size: .92rem; overflow-wrap: anywhere; }
+  .table-controls {
     align-self: stretch;
     grid-template-rows: 3.45rem max-content;
     gap: .28rem;
     contain: size;
     overflow: auto;
   }
-  #game:is(:fullscreen, .expanded) .table-actions {
+  .table-actions {
     display: grid;
     justify-content: stretch;
     gap: .25rem;
     block-size: auto;
     min-block-size: 44px;
   }
-  #game:is(:fullscreen, .expanded) .table-actions button { padding-block: .3em; line-height: 1.15; }
+  .table-actions button { padding-block: .3em; line-height: 1.15; }
   #game:is(:fullscreen, .expanded) #turn-status {
     block-size: calc(2lh + .35rem);
     padding: .1rem .25rem .25rem;
