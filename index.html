@@ -18,7 +18,7 @@
   <link rel="stylesheet" href="vendor/games-chest-ui/dice-table.css?v=0.69.5">
   <link rel="stylesheet" href="vendor/games-chest-ui/player-avatar.css?v=0.69.0">
   <link rel="stylesheet" href="vendor/games-chest-ui/shared-player-editor.css">
-  <link rel="stylesheet" href="game.css?v=0.12.1">
+  <link rel="stylesheet" href="game.css?v=0.13.0">
   <link rel="stylesheet" href="vendor/games-chest-ui/shared-game.css">
   <link rel="stylesheet" href="vendor/games-chest-ui/shared-theme-components.css?v=0.25.1">
   <link rel="stylesheet" href="vendor/games-chest-ui/shared-theme-gallery.css?v=0.64.0">
@@ -29,6 +29,7 @@
   <link rel="stylesheet" href="vendor/games-chest-ui/dialog-window.css?v=0.65.1">
   <link rel="stylesheet" href="vendor/games-chest-ui/help-dialog.css">
   <link rel="stylesheet" href="vendor/games-chest-ui/scorecard.css">
+  <link rel="stylesheet" href="vendor/games-chest-ui/history-panel.css">
   <link rel="stylesheet" href="vendor/games-chest-ui/shared-settings.css?v=0.65.1">
   <link rel="stylesheet" href="vendor/games-chest-ui/shared-undo-redo.css">
   <link rel="stylesheet" href="vendor/games-chest-ui/shared-victory.css">
@@ -77,56 +78,63 @@
     </div>
   </nav>
 
-  <div data-gc-page-part="board" class="play-layout">
-    <section class="table-panel" aria-labelledby="goal" data-gc-game-panel>
-      <div class="table-heading">
-        <h1 id="goal">Gra do 10 000</h1>
-        <p class="table-rules">
-          <span id="rule"></span><span id="bust-penalty-rule" data-text="bustPenaltyActive" hidden></span>
-        </p>
-      </div>
-      <div id="table" class="gc-theme-table" data-gc-table-frame>
-        <div id="table-play-area" data-gc-dice-table data-gc-table-oval data-player-count="2">
-          <ul id="scores" class="table-seats" role="list" aria-label="Zapisane punkty" data-gc-table-seats>
-            <li id="seat-0" class="seat" data-seat-position="bottom"><span></span><bdi class="seat-name">Ty</bdi><bdi id="total-0">0</bdi></li>
-            <li id="seat-1" class="seat" data-seat-position="top"><span></span><span class="seat-label"><bdi class="seat-name">Komputer</bdi><bdi class="seat-name-short" aria-hidden="true"></bdi></span><bdi id="total-1">0</bdi></li>
-            <li id="seat-2" class="seat" hidden><span></span><span class="seat-label"><bdi class="seat-name"></bdi><bdi class="seat-name-short" aria-hidden="true"></bdi></span><bdi id="total-2">0</bdi></li>
-            <li id="seat-3" class="seat" hidden><span></span><span class="seat-label"><bdi class="seat-name"></bdi><bdi class="seat-name-short" aria-hidden="true"></bdi></span><bdi id="total-3">0</bdi></li>
-          </ul>
-          <div id="table-summary" class="table-summary">
-            <div class="turn-heading">
-              <p id="turn-label" aria-live="polite">Twoja tura</p>
-              <p id="final-turn" hidden data-text="lastTurn">Ostatnia tura</p>
-            </div>
-            <dl class="turn-points">
-              <div><dt data-text="pool">Pula</dt><dd id="pool">0</dd></div>
-              <div><dt data-text="selection">Wybrane</dt><dd id="selection">—</dd></div>
-            </dl>
+  <section data-gc-page-part="board" class="table-panel" aria-labelledby="goal" data-gc-game-panel>
+    <div class="table-heading">
+      <h1 id="goal">Gra do 10 000</h1>
+      <p class="table-rules">
+        <span id="rule"></span><span id="bust-penalty-rule" data-text="bustPenaltyActive" hidden></span>
+      </p>
+    </div>
+    <div id="table" class="gc-theme-table" data-gc-table-frame>
+      <div id="table-play-area" data-gc-dice-table data-gc-table-oval data-player-count="2">
+        <ul id="scores" class="table-seats" role="list" aria-label="Zapisane punkty" data-gc-table-seats>
+          <li id="seat-0" class="seat" data-seat-position="bottom"><span></span><bdi class="seat-name">Ty</bdi><bdi id="total-0">0</bdi></li>
+          <li id="seat-1" class="seat" data-seat-position="top"><span></span><span class="seat-label"><bdi class="seat-name">Komputer</bdi><bdi class="seat-name-short" aria-hidden="true"></bdi></span><bdi id="total-1">0</bdi></li>
+          <li id="seat-2" class="seat" hidden><span></span><span class="seat-label"><bdi class="seat-name"></bdi><bdi class="seat-name-short" aria-hidden="true"></bdi></span><bdi id="total-2">0</bdi></li>
+          <li id="seat-3" class="seat" hidden><span></span><span class="seat-label"><bdi class="seat-name"></bdi><bdi class="seat-name-short" aria-hidden="true"></bdi></span><bdi id="total-3">0</bdi></li>
+        </ul>
+        <div id="table-summary" class="table-summary">
+          <div class="turn-heading">
+            <p id="turn-label" aria-live="polite">Twoja tura</p>
+            <p id="final-turn" hidden data-text="lastTurn">Ostatnia tura</p>
           </div>
-          <div id="table-felt" class="table-felt gc-theme-panel gc-theme-felt" data-gc-table-felt>
-            <div id="held-zone" data-gc-table-held>
-              <p id="held-dice-label" data-text="heldDice">Odłożone kości</p>
-              <div id="held-dice" role="group" aria-labelledby="held-dice-label"></div>
-            </div>
-            <div id="roll-zone" data-gc-table-roll>
-              <div id="dice" role="group"></div>
-            </div>
+          <dl class="turn-points">
+            <div><dt data-text="pool">Pula</dt><dd id="pool">0</dd></div>
+            <div><dt data-text="selection">Wybrane</dt><dd id="selection">—</dd></div>
+          </dl>
+        </div>
+        <div id="table-felt" class="table-felt gc-theme-panel gc-theme-felt" data-gc-table-felt>
+          <div id="held-zone" data-gc-table-held>
+            <p id="held-dice-label" data-text="heldDice">Odłożone kości</p>
+            <div id="held-dice" role="group" aria-labelledby="held-dice-label"></div>
+          </div>
+          <div id="roll-zone" data-gc-table-roll>
+            <div id="dice" role="group"></div>
           </div>
         </div>
-        <p id="turn-status" role="status"></p>
       </div>
-      <div class="table-controls">
-        <div id="table-actions" class="table-actions" data-gc-button-frames>
-          <button id="roll" class="gc-theme-action" type="button" data-text="roll">Rzuć kości</button>
-          <button id="bank" class="gc-theme-action" type="button" data-text="bank" hidden>Zapisz punkty</button>
-          <button id="play-again" class="gc-theme-action" type="button" data-text="newGame" hidden>Nowa gra</button>
-        </div>
+      <p id="turn-status" role="status"></p>
+    </div>
+    <div class="table-controls">
+      <div id="table-actions" class="table-actions" data-gc-button-frames>
+        <button id="roll" class="gc-theme-action" type="button" data-text="roll">Rzuć kości</button>
+        <button id="bank" class="gc-theme-action" type="button" data-text="bank" hidden>Zapisz punkty</button>
+        <button id="play-again" class="gc-theme-action" type="button" data-text="newGame" hidden>Nowa gra</button>
       </div>
-    </section>
-    <section class="scores-panel" aria-labelledby="scores-title" data-gc-game-panel>
-      <h2 id="scores-title" class="gc-scorecard-heading"><button id="scorecard-toggle" class="gc-scorecard-toggle" type="button" aria-controls="card" aria-expanded="false" data-text="scorecard">Karta wyników</button></h2>
-      <table id="card" aria-labelledby="scores-title" data-collapsed></table>
-      <p id="scorecard-earlier" class="scorecard-note" data-text="scorecardEarlier" hidden></p>
+    </div>
+  </section>
+  <div id="game-history" class="gc-history-panel" data-gc-history-joined>
+    <div class="gc-history-panel__triggers">
+      <button id="scorecard-toggle" type="button" data-gc-history-trigger="score" aria-controls="scores-panel" aria-expanded="false" data-text="scorecard">Punktacja</button>
+    </div>
+    <section id="scores-panel" class="gc-history-panel__section" aria-labelledby="scorecard-toggle" hidden>
+      <div class="gc-history-panel__header">
+        <button id="scorecard-close" type="button" data-gc-history-close>×</button>
+      </div>
+      <div class="gc-history-panel__scroll" data-gc-history-scroll tabindex="0">
+        <table id="card" aria-labelledby="scorecard-toggle"></table>
+        <p id="scorecard-earlier" class="scorecard-note" data-text="scorecardEarlier" hidden></p>
+      </div>
     </section>
   </div>
 </main>
@@ -143,7 +151,7 @@
   </section>
   <div class="footer-details">
     <a id="credits-link" href="credits.html" data-footer-copy="credits" translate="no">Autorzy i licencje</a>
-    <span id="footer-version" translate="no">v0.12.2</span>
+    <span id="footer-version" translate="no">v0.13.0</span>
     <span id="save-note" role="status" translate="no"></span>
   </div>
 </footer>
@@ -293,7 +301,7 @@
 <script src="vendor/games-chest-ui/games-chest-menu.js?v=0.63.0" data-game="farkle"></script>
 <script src="vendor/games-chest-ui/shared-footer.js"></script>
 <script src="vendor/games-chest-ui/shared-welcome.js?v=0.65.1"></script>
-<script id="game-entry" type="module" src="app.mjs?v=0.12.1"
+<script id="game-entry" type="module" src="app.mjs?v=0.13.0"
   data-pwa-install="vendor/games-chest-ui/game-install.js"
   data-pwa-update="vendor/games-chest-ui/game-update.js"></script>
 </body>

@@ -8,6 +8,7 @@ import { getInitialDiceLayout, placeDie, scatterDice } from './vendor/games-ches
 import { mountDiceRenderer } from './vendor/games-chest-ui/die-renderer.mjs'
 import { mountGameHeader } from './vendor/games-chest-ui/game-header.js'
 import { withPlayerTurnIndicator } from './vendor/games-chest-ui/player-avatar.js'
+import { mountHistoryPanel } from './vendor/games-chest-ui/history-panel.js'
 import { mountScorecard } from './vendor/games-chest-ui/scorecard.js'
 import { avatarEditingText, createAvatarEditor } from './vendor/games-chest-ui/shared-player-editor.js'
 import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=0.58.1'
@@ -82,6 +83,7 @@ const clockwiseSeats = {
   4: ['bottom', 'left', 'top', 'right'],
 }
 const compactLandscape = matchMedia('(orientation: landscape) and (max-height: 480px)')
+const panels = mountHistoryPanel($('game-history'), { layout: $('game') })
 const scorecard = mountScorecard($('card'))
 let scorecardRender
 let avatarRender
@@ -266,7 +268,7 @@ function refreshAppearance() {
   }
   for (const [id, label] of [['language', 'language'], ['large-text', 'large'], ['contrast', 'highContrast'],
     ['game-picker-button', 'games'], ['help-button', 'help'], ['settings-button', 'settings'],
-    ['game-picker-close', 'close']]) accessible($(id), t(label))
+    ['game-picker-close', 'close'], ['scorecard-close', 'close']]) accessible($(id), t(label))
   gameSettings.render(preferences.language)
   renderHelp({ heading: t('help'), closeLabel: t('close') })
   for (const button of document.querySelectorAll('.settings-close')) accessible(button, t('close'))
@@ -374,18 +376,23 @@ function renderScorecard() {
       return { text, recent, accessibleLabel: recent ? t('lastRecordedScore', { score: text }) : undefined }
     }),
   }))
-  scorecard.configure({
-    categoryLabel: t('scorecardRound'),
-    columns: scores.map((_, index) => ({
-      label: playerName(index),
-      highlight: index === HUMAN,
-    })),
-    categories,
-    totalLabel: t('total'),
-    totalPosition: scoreTotalOnTop ? 'top' : 'bottom',
+  panels.update('scores-panel', () => {
+    scorecard.configure({
+      categoryLabel: t('scorecardRound'),
+      columns: scores.map((_, index) => ({
+        label: playerName(index),
+        highlight: index === HUMAN,
+      })),
+      categories,
+      totalLabel: t('total'),
+      totalPosition: scoreTotalOnTop ? 'top' : 'bottom',
+    })
+    $('card').querySelectorAll('tbody tr:not([data-scorecard-total])').forEach((row, i) => {
+      row.dataset.gcHistoryAnchor = String(categories[i].id)
+    })
+    scorecard.update({ categories, totals: scores.map(number) })
+    $('scorecard-earlier').hidden = !unknown
   })
-  scorecard.update({ categories, totals: scores.map(number) })
-  $('scorecard-earlier').hidden = !unknown
 }
 
 function renderAvatars(count) {
@@ -585,6 +592,7 @@ function showNewGame(opener, options) {
 
 function startGame({ bonusStraight = preferences.bonusStraight, bustPenalty = preferences.bustPenalty,
   opponents = preferences.opponents } = {}) {
+  panels.reset()
   const match = createGame({ bonusStraight, bustPenalty, opponents })
   if (started && round.match.turn) record('losses')
   preferences = { ...preferences, bonusStraight, bustPenalty, opponents }
@@ -714,10 +722,6 @@ $('avatars-locked').addEventListener('change', event => {
   if (savePlayerPreferences({ avatarsLocked: event.target.checked })) render()
   else event.target.checked = preferences.avatarsLocked
 })
-$('scorecard-toggle').addEventListener('click', event => {
-  const collapsed = $('card').toggleAttribute('data-collapsed')
-  event.currentTarget.setAttribute('aria-expanded', String(!collapsed))
-})
 $('undo').addEventListener('click', () => restoreHistory('undo'))
 $('redo').addEventListener('click', () => restoreHistory('redo'))
 $('backup-export').addEventListener('click', downloadBackup)
@@ -745,7 +749,7 @@ $('fullscreen').addEventListener('click', async () => {
 document.addEventListener('fullscreenchange', updateFullscreen)
 compactLandscape.addEventListener('change', updateFullscreen)
 document.addEventListener('keydown', event => {
-  if (event.key === 'Escape' && !modalOpen() && $('game').classList.contains('expanded')) {
+  if (event.key === 'Escape' && !event.defaultPrevented && !modalOpen() && $('game').classList.contains('expanded')) {
     $('game').classList.remove('expanded')
     updateFullscreen()
   }
