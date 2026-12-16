@@ -5,7 +5,7 @@ import {
 import { computerStep } from './src/computer.mjs'
 import { earnedRewards, HIGH_TURN_SCORE, isRewardList, rewardGoals, rewardIds } from './src/rewards.mjs'
 import {
-  DEFAULT_STRAIGHT_POINTS, DEFAULT_THREE_PAIRS_POINTS, isBonusPoints, MAX_BONUS_POINTS, POINT_UNIT, rollBonus, scoringBonuses,
+  DEFAULT_STRAIGHT_POINTS, DEFAULT_THREE_PAIRS_POINTS, isBonusPoints, rollBonus, scoringBonuses,
 } from './src/scoring.mjs'
 import { dieFace, mountDiceView } from './vendor/games-chest-ui/dice-view.mjs'
 import { getInitialDiceLayout, placeDie, scatterDice } from './vendor/games-chest-ui/dice-motion.mjs'
@@ -27,6 +27,7 @@ const { catalogue } = GamesChestThemeGallery
 const themeIds = [...catalogue.selectableIds, ...catalogue.scenicIds]
 const initialLayout = getInitialDiceLayout(DICE_COUNT)
 const PLAYER_NAME_LIMIT = 16
+const THREE_PAIRS_POINT_OPTIONS = [DEFAULT_THREE_PAIRS_POINTS, 1500]
 const defaults = {
   language: 'pl', theme: 'classic', large: false, contrast: false, undo: false,
   bonusStraight: false, straightPoints: DEFAULT_STRAIGHT_POINTS,
@@ -68,8 +69,15 @@ function restoreRound(snapshot, legacyThreePairs = true) {
     straightPoints: DEFAULT_STRAIGHT_POINTS, threePairsPoints: DEFAULT_THREE_PAIRS_POINTS } }
 }
 
+function newGameBonusPoints({ threePairsPoints }) {
+  return {
+    straightPoints: DEFAULT_STRAIGHT_POINTS,
+    threePairsPoints: THREE_PAIRS_POINT_OPTIONS.includes(threePairsPoints) ? threePairsPoints : DEFAULT_THREE_PAIRS_POINTS,
+  }
+}
+
 const saved = read(key)
-let preferences = { ...defaults, ...saved?.preferences }
+let preferences = { ...defaults, ...saved?.preferences, ...newGameBonusPoints(saved?.preferences ?? {}) }
 let records = saved?.records ?? {}
 let unlockedThemes = earnedRewards(records, saved?.unlockedThemes)
 for (const [name, valid] of Object.entries(bonusValidators)) {
@@ -87,6 +95,9 @@ const savedRound = Array.isArray(savedScores) && isOpponentCount(savedScores.len
   && saved.round.layout?.length === DICE_COUNT
 let started = savedRound && saved.started === true
 let round = savedRound ? restoreRound(saved.round, started) : { match: createGame(preferences), layout: initialLayout, scoreTurns: [] }
+if (savedRound && !started) {
+  round = { ...round, match: { ...round.match, ...newGameBonusPoints(round.match) } }
+}
 let matchId = savedRound && idPattern.test(saved.matchId) ? saved.matchId : createMatchId()
 let selection = Array.isArray(saved?.selection) && round.match.player === HUMAN && round.match.turn?.needsSelection
   ? [...new Set(saved.selection)].filter(slot => round.match.turn.slots.includes(slot)) : []
@@ -94,10 +105,9 @@ const history = createUndoHistory(savedRound ? saved.history : undefined)
 const undoButtons = { undo: $('undo'), redo: $('redo') }
 const newGameForm = $('new-game-form')
 const opponentOptions = newGameForm.elements.opponents
-const bonusOptions = [
-  { toggle: $('straight'), input: $('straight-points'), enabled: 'bonusStraight', points: 'straightPoints' },
-  { toggle: $('three-pairs'), input: $('three-pairs-points'), enabled: 'bonusThreePairs', points: 'threePairsPoints' },
-]
+const threePairsToggle = $('three-pairs')
+const threePairsPoints = $('three-pairs-points')
+for (const points of THREE_PAIRS_POINT_OPTIONS) threePairsPoints.add(new Option(String(points), String(points)))
 const seats = [...$('scores').children]
 const clockwiseSeats = {
   2: ['bottom', 'top'],
@@ -342,7 +352,8 @@ function refreshAppearance() {
   updateTheme(catalogue.name(preferences.theme, preferences.language), t('theme'))
   $('theme').querySelector('.gc-theme-swatch').dataset.gcPalette = catalogue.palette(preferences.theme)
   $('goal').textContent = t('goal', { target: number(TARGET) })
-  $('bonus-range').textContent = t('bonusRange', { min: number(POINT_UNIT), max: number(MAX_BONUS_POINTS) })
+  $('straight-option-label').textContent = t('straightRule', { points: number(DEFAULT_STRAIGHT_POINTS) })
+  for (const option of threePairsPoints.options) option.textContent = number(Number(option.value))
 }
 
 function serialize(nextPreferences = preferences, nextRecords = records, nextUnlocks = unlockedThemes) {
@@ -662,30 +673,22 @@ async function playComputer() {
   scheduleComputer()
 }
 
-function updateBonusFields() {
-  for (const { toggle, input } of bonusOptions) {
-    input.disabled = !configuring || !toggle.checked
-    input.closest('label').hidden = input.disabled
-  }
-  $('bonus-range').hidden = bonusOptions.every(({ input }) => input.disabled)
+function updateThreePairsPoints() {
+  threePairsPoints.disabled = !configuring || !threePairsToggle.checked
+  threePairsPoints.closest('label').hidden = threePairsPoints.disabled
 }
 
-for (const { toggle, input } of bonusOptions) {
-  input.min = input.step = POINT_UNIT
-  input.max = MAX_BONUS_POINTS
-  toggle.addEventListener('change', updateBonusFields)
-}
+threePairsToggle.addEventListener('change', updateThreePairsPoints)
 
 function showNewGame(opener, options) {
   configuring = options
   $('scoring-options').hidden = !options
   $('bust-penalty-field').hidden = !options
   $('opponents-field').hidden = !options
-  for (const { toggle, input, enabled, points } of bonusOptions) {
-    toggle.checked = preferences[enabled]
-    input.value = preferences[points]
-  }
-  updateBonusFields()
+  $('straight').checked = preferences.bonusStraight
+  threePairsToggle.checked = preferences.bonusThreePairs
+  threePairsPoints.value = String(preferences.threePairsPoints)
+  updateThreePairsPoints()
   $('bust-penalty').checked = preferences.bustPenalty
   opponentOptions.value = String(preferences.opponents)
   $('replacement').hidden = !started || !round.match.turn
@@ -694,7 +697,8 @@ function showNewGame(opener, options) {
 
 function startGame(options = {}) {
   panels.reset()
-  const nextPreferences = { ...preferences, ...options }
+  const requested = { ...preferences, ...options }
+  const nextPreferences = { ...requested, ...newGameBonusPoints(requested) }
   const match = createGame(nextPreferences)
   if (started && round.match.turn) record('losses')
   preferences = nextPreferences
@@ -764,8 +768,7 @@ function applyBackup() {
   const newUnlocks = earnedRewards(newRecords, [...unlockedThemes, ...(pendingBackup.progress.unlockedThemes ?? [])])
   const newPreferences = { ...preferences, ...imported,
     bonusThreePairs: imported.bonusThreePairs ?? defaults.bonusThreePairs,
-    straightPoints: imported.straightPoints ?? defaults.straightPoints,
-    threePairsPoints: imported.threePairsPoints ?? defaults.threePairsPoints,
+    ...newGameBonusPoints(imported),
     theme: canSelectTheme(imported.theme, newUnlocks) ? imported.theme : preferences.theme }
   try {
     const previousWelcome = localStorage.getItem(welcomeKey)
@@ -807,10 +810,12 @@ function updateFullscreen() {
 newGameForm.addEventListener('submit', event => {
   event.preventDefault()
   if (flight) return
-  const rules = { bustPenalty: $('bust-penalty').checked, opponents: Number(opponentOptions.value) }
-  for (const { toggle, input, enabled, points } of bonusOptions) {
-    rules[enabled] = toggle.checked
-    rules[points] = input.disabled ? preferences[points] : input.valueAsNumber
+  const rules = {
+    bustPenalty: $('bust-penalty').checked,
+    opponents: Number(opponentOptions.value),
+    bonusStraight: $('straight').checked,
+    bonusThreePairs: threePairsToggle.checked,
+    threePairsPoints: threePairsPoints.disabled ? preferences.threePairsPoints : Number(threePairsPoints.value),
   }
   $('new-game').close()
   startGame(configuring ? rules : undefined)

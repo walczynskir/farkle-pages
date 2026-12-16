@@ -248,16 +248,7 @@ h2 { font-size: 1.15rem; }
   align-items: center;
   margin-block-end: .3rem;
 }
-.bonus-points input {
-  inline-size: 9ch;
-  min-block-size: 44px;
-  padding-inline: .35em;
-  font: inherit;
-  color: var(--ink);
-  background: var(--paper);
-  border: 1px solid var(--palette-control-line);
-  border-radius: var(--palette-control-radius);
-}
+#three-pairs-points { block-size: max(44px, 2.4em); }
 #opponents-field { min-inline-size: 0; margin: 0; padding: 0; border: 0; }
 #opponents-field legend { margin-block-end: .4rem; padding: 0; }
 .opponent-choices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .4rem; }
