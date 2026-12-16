@@ -96,6 +96,14 @@ h2 { font-size: 1.15rem; }
   --table-ink: var(--ink);
   color: var(--table-ink);
 }
+#table.gc-theme-scene-table { --table-ink: #fff; }
+#table.gc-theme-scene-table .seat :is(.seat-label, bdi) {
+  text-shadow: 0 1px 2px #000, 0 1px 5px #000;
+}
+#table.gc-theme-scene-table :is(.table-summary, #turn-status:not(:empty)) {
+  background-color: color-mix(in srgb, var(--palette-panel) 88%, transparent);
+  border-radius: 6px;
+}
 #table-play-area {
   --gc-table-rows:
     [table-top] calc(var(--avatar-size) + var(--top-seat-gap))
@@ -281,6 +289,7 @@ h2 { font-size: 1.15rem; }
   place-items: center;
   border-radius: 17% / 25%;
 }
+.farkle-theme-preview[data-scenic-preview] .farkle-theme-preview__table { background: transparent; }
 .farkle-theme-preview .table-felt {
   position: relative;
   inline-size: 85%;

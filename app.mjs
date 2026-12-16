@@ -3,6 +3,7 @@ import {
   minimumToBank, outcome, roll, scoreSelection, setAside, TARGET, winningPlayers,
 } from './src/engine.mjs'
 import { computerStep } from './src/computer.mjs'
+import { earnedRewards, HIGH_TURN_SCORE, isRewardList, rewardGoals, rewardIds } from './src/rewards.mjs'
 import {
   DEFAULT_STRAIGHT_POINTS, DEFAULT_THREE_PAIRS_POINTS, isBonusPoints, MAX_BONUS_POINTS, POINT_UNIT, rollBonus, scoringBonuses,
 } from './src/scoring.mjs'
@@ -23,7 +24,7 @@ const root = document.documentElement
 const key = 'games-chest.farkle.v1'
 const welcomeKey = 'games-chest-farkle-hide-welcome'
 const { catalogue } = GamesChestThemeGallery
-const themeIds = catalogue.selectableIds ?? catalogue.standardIds
+const themeIds = [...catalogue.selectableIds, ...catalogue.scenicIds]
 const initialLayout = getInitialDiceLayout(DICE_COUNT)
 const PLAYER_NAME_LIMIT = 16
 const defaults = {
@@ -47,7 +48,8 @@ const backupSchema = {
     avatarsLocked: isBoolean, names: areNames,
   },
   validProgress: value => Boolean(value?.results && !Array.isArray(value.results)
-    && typeof value.results === 'object' && Object.keys(value).length === 1
+    && typeof value.results === 'object' && Object.keys(value).every(key => ['results', 'unlockedThemes'].includes(key))
+    && (!Object.hasOwn(value, 'unlockedThemes') || isRewardList(value.unlockedThemes))
     && Object.entries(value.results).every(([id, result]) => idPattern.test(id) && resultKeys.includes(result))),
 }
 
@@ -68,17 +70,18 @@ function restoreRound(snapshot, legacyThreePairs = true) {
 
 const saved = read(key)
 let preferences = { ...defaults, ...saved?.preferences }
+let records = saved?.records ?? {}
+let unlockedThemes = earnedRewards(records, saved?.unlockedThemes)
 for (const [name, valid] of Object.entries(bonusValidators)) {
   if (!valid(preferences[name])) preferences[name] = defaults[name]
 }
 if (!languages.includes(preferences.language)) preferences.language = 'pl'
-if (!themeIds.includes(preferences.theme)) preferences.theme = 'classic'
+if (!canSelectTheme(preferences.theme)) preferences.theme = 'classic'
 if (!isOpponentCount(preferences.opponents)) preferences.opponents = defaults.opponents
 if (!isBoolean(preferences.bustPenalty)) preferences.bustPenalty = defaults.bustPenalty
 if (!isBoolean(preferences.scoreTotalOnTop)) preferences.scoreTotalOnTop = defaults.scoreTotalOnTop
 if (!isBoolean(preferences.avatarsLocked)) preferences.avatarsLocked = defaults.avatarsLocked
 if (!areNames(preferences.names)) preferences.names = defaults.names
-let records = saved?.records ?? {}
 const savedScores = saved?.round?.match?.scores
 const savedRound = Array.isArray(savedScores) && isOpponentCount(savedScores.length - 1)
   && saved.round.layout?.length === DICE_COUNT
@@ -114,6 +117,29 @@ let pendingBackup
 const t = (id, values) => translate(preferences.language, id, values)
 const number = value => new Intl.NumberFormat(preferences.language).format(value)
 const modalOpen = () => document.querySelector('dialog[open]')
+
+function canSelectTheme(id, unlocked = unlockedThemes) {
+  return themeIds.includes(id) && (!Object.hasOwn(rewardGoals, id) || unlocked.includes(id))
+}
+
+function rewardProgress(id, wins) {
+  const goal = rewardGoals[id]
+  if (id === 'beach') {
+    return { goal, count: Number(unlockedThemes.includes(id)), description: t('rewardHighTurn', { points: number(HIGH_TURN_SCORE) }) }
+  }
+  if (id === 'copper') {
+    return { goal, count: Number(unlockedThemes.includes(id)), description: t('rewardFullTable') }
+  }
+  return { goal, count: wins, description: t('wins') }
+}
+
+function galleryEntries() {
+  const wins = Object.values(records).filter(value => value === 'wins').length
+  return themeIds.map(id => ({
+    id, label: catalogue.name(id, preferences.language), available: canSelectTheme(id),
+    reward: Object.hasOwn(rewardGoals, id) ? rewardProgress(id, wins) : undefined,
+  }))
+}
 
 function defaultPlayerName(player) {
   if (player === HUMAN) return t('you')
@@ -192,8 +218,9 @@ function themePreview({ id }) {
     return element
   }
 
-  const scene = part('farkle-theme-preview')
+  const scene = part('farkle-theme-preview gc-theme-preview-scene')
   scene.dataset.gcPalette = id
+  scene.toggleAttribute('data-scenic-preview', catalogue.scenicIds.includes(id))
   const table = part('farkle-theme-preview__table gc-theme-table')
   const felt = part('table-felt gc-theme-panel gc-theme-felt')
   felt.setAttribute('data-gc-table-felt', '')
@@ -223,10 +250,9 @@ function themePreview({ id }) {
 const updateTheme = GamesChestThemeGallery.mountTrigger($('theme'), {
   dialog: $('theme-gallery'),
   open: () => GamesChestThemeGallery.open($('theme-gallery'), {
-    entries: themeIds.map(id => ({ id, label: catalogue.name(id, preferences.language) })),
+    entries: galleryEntries(),
     current: preferences.theme,
     trigger: $('theme'),
-    illustratedRewards: false,
     preview: themePreview,
     choose: theme => setPreference('theme', theme),
   }),
@@ -268,6 +294,10 @@ function refreshAppearance() {
   root.dir = preferences.language === 'ar' ? 'rtl' : 'ltr'
   root.dataset.gcPalette = preferences.contrast ? 'contrast' : preferences.theme
   root.dataset.theme = root.dataset.gcPalette
+  const scenic = catalogue.scenicIds.includes(root.dataset.gcPalette)
+  if (scenic) root.dataset.scenicReward = root.dataset.gcPalette
+  else delete root.dataset.scenicReward
+  $('table').classList.toggle('gc-theme-scene-table', scenic)
   root.toggleAttribute('data-high-contrast', preferences.contrast)
   root.toggleAttribute('data-large-text', preferences.large)
   $('language').value = preferences.language
@@ -314,8 +344,8 @@ function refreshAppearance() {
   $('bonus-range').textContent = t('bonusRange', { min: number(POINT_UNIT), max: number(MAX_BONUS_POINTS) })
 }
 
-function serialize(nextPreferences = preferences, nextRecords = records) {
-  return JSON.stringify({ preferences: nextPreferences, records: nextRecords, round, matchId, started, selection,
+function serialize(nextPreferences = preferences, nextRecords = records, nextUnlocks = unlockedThemes) {
+  return JSON.stringify({ preferences: nextPreferences, records: nextRecords, unlockedThemes: nextUnlocks, round, matchId, started, selection,
     history: history.save() })
 }
 
@@ -345,7 +375,9 @@ function setPreference(setting, value) {
 }
 
 function record(result) {
-  if (result && !Object.hasOwn(records, matchId)) records = { ...records, [matchId]: result }
+  if (!result || Object.hasOwn(records, matchId)) return
+  records = { ...records, [matchId]: result }
+  unlockedThemes = earnedRewards(records, unlockedThemes, round, result)
 }
 
 function earlierTurnsUnknown({ match, scoreTurns, earlierTurnsUnknown: unknown }) {
@@ -435,9 +467,16 @@ function renderProgress() {
   const counts = { wins: 0, losses: 0, ties: 0 }
   for (const result of Object.values(records)) if (Object.hasOwn(counts, result)) counts[result]++
   for (const [result, count] of Object.entries(counts)) $(result).textContent = number(count)
+  const next = rewardIds.find(id => !unlockedThemes.includes(id))
+  const progress = next && rewardProgress(next, counts.wins)
   paintProgressOverview({
     language: preferences.language,
     primary: { kind: 'wins', count: counts.wins },
+    rewards: {
+      unlocked: unlockedThemes.length, total: rewardIds.length,
+      next: progress && { name: catalogue.name(next, preferences.language), goal: progress.goal,
+        count: progress.count, detail: progress.description },
+    },
   })
 }
 
@@ -666,7 +705,7 @@ function downloadBackup() {
   status.textContent = ''
   try {
     const text = GamesChestBackup.stringify({ ...preferences, hideWelcome: read(welcomeKey) === true },
-      { results: records }, backupSchema)
+      { results: records, unlockedThemes }, backupSchema)
     const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }))
     const link = document.createElement('a')
     link.href = url
@@ -706,16 +745,17 @@ async function prepareBackup(file) {
 function applyBackup() {
   if (!pendingBackup) return false
   const { hideWelcome, ...imported } = pendingBackup.preferences
+  const newRecords = { ...pendingBackup.progress.results, ...records }
+  const newUnlocks = earnedRewards(newRecords, [...unlockedThemes, ...(pendingBackup.progress.unlockedThemes ?? [])])
   const newPreferences = { ...preferences, ...imported,
     bonusThreePairs: imported.bonusThreePairs ?? defaults.bonusThreePairs,
     straightPoints: imported.straightPoints ?? defaults.straightPoints,
     threePairsPoints: imported.threePairsPoints ?? defaults.threePairsPoints,
-    theme: themeIds.includes(imported.theme) ? imported.theme : preferences.theme }
-  const newRecords = { ...pendingBackup.progress.results, ...records }
+    theme: canSelectTheme(imported.theme, newUnlocks) ? imported.theme : preferences.theme }
   try {
     const previousWelcome = localStorage.getItem(welcomeKey)
     localStorage.setItem(welcomeKey, String(hideWelcome))
-    try { localStorage.setItem(key, serialize(newPreferences, newRecords)) }
+    try { localStorage.setItem(key, serialize(newPreferences, newRecords, newUnlocks)) }
     catch (error) {
       if (previousWelcome === null) localStorage.removeItem(welcomeKey)
       else localStorage.setItem(welcomeKey, previousWelcome)
@@ -728,6 +768,7 @@ function applyBackup() {
   }
   preferences = newPreferences
   records = newRecords
+  unlockedThemes = newUnlocks
   refreshAppearance()
   render()
   $('backup-status').textContent = t('backupDone')

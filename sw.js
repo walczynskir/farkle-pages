@@ -1,5 +1,5 @@
-const release = "0.14.1"
-const revision = "cf86d517b63d5dc1"
+const release = "0.15.0"
+const revision = "e99ad858649c3c67"
 const files = [
   "UI-NOTICES.md",
   "app.mjs",
@@ -13,6 +13,7 @@ const files = [
   "src/computer-plan.mjs",
   "src/computer.mjs",
   "src/engine.mjs",
+  "src/rewards.mjs",
   "src/scoring.mjs",
   "strings.mjs",
   "vendor/games-chest-ui/andromeda-portrait.webp",
