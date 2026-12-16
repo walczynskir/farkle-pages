@@ -240,20 +240,13 @@ h2 { font-size: 1.15rem; }
 }
 .new-game-fields, .new-game-fields label { display: grid; gap: .65rem; }
 .new-game-fields .rule-choice { display: flex; align-items: center; min-block-size: 44px; cursor: pointer; }
-#scoring-options { min-inline-size: 0; margin: 0; padding: 0; border: 0; }
-#scoring-options legend { padding: 0; }
-#scoring-options .bonus-points {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  margin-block-end: .3rem;
-}
-#three-pairs-points { block-size: max(44px, 2.4em); }
-#opponents-field { min-inline-size: 0; margin: 0; padding: 0; border: 0; }
-#opponents-field legend { margin-block-end: .4rem; padding: 0; }
-.opponent-choices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .4rem; }
-.opponent-choices > div { position: relative; display: grid; }
-.opponent-choices label { min-block-size: 44px; place-items: center; cursor: pointer; }
+.new-game-fields fieldset { min-inline-size: 0; margin: 0; padding: 0; border: 0; }
+.new-game-fields legend { padding: 0; }
+.new-game-fields #three-pairs-points { margin-block-end: .3rem; }
+:is(#three-pairs-points, #opponents-field) legend { margin-block-end: .4rem; }
+.new-game-choices { display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; gap: .4rem; }
+.new-game-choices > div { position: relative; display: grid; }
+.new-game-choices label { min-block-size: 44px; place-items: center; cursor: pointer; }
 .settings-body p + p { margin-block-start: .7em; }
 .help-section + .help-section { margin-block-start: 1em; }
 .help-steps { margin-block: 0 .75em; padding-inline-start: 1.5em; }

@@ -106,8 +106,8 @@ const undoButtons = { undo: $('undo'), redo: $('redo') }
 const newGameForm = $('new-game-form')
 const opponentOptions = newGameForm.elements.opponents
 const threePairsToggle = $('three-pairs')
-const threePairsPoints = $('three-pairs-points')
-for (const points of THREE_PAIRS_POINT_OPTIONS) threePairsPoints.add(new Option(String(points), String(points)))
+const threePairsField = $('three-pairs-points')
+const threePairsOptions = newGameForm.elements.threePairsPoints
 const seats = [...$('scores').children]
 const clockwiseSeats = {
   2: ['bottom', 'top'],
@@ -323,7 +323,7 @@ function refreshAppearance() {
   $('help-bust-penalty').textContent = t('helpBustPenalty', {
     floor, score: number(BUST_PENALTY_FLOOR + 200), pool: number(300),
   })
-  for (const label of $('opponents-field').querySelectorAll('[data-number]')) {
+  for (const label of newGameForm.querySelectorAll('[data-number]')) {
     label.textContent = number(Number(label.dataset.number))
   }
   for (const [id, label] of [['language', 'language'], ['large-text', 'large'], ['contrast', 'highContrast'],
@@ -353,7 +353,6 @@ function refreshAppearance() {
   $('theme').querySelector('.gc-theme-swatch').dataset.gcPalette = catalogue.palette(preferences.theme)
   $('goal').textContent = t('goal', { target: number(TARGET) })
   $('straight-option-label').textContent = t('straightRule', { points: number(DEFAULT_STRAIGHT_POINTS) })
-  for (const option of threePairsPoints.options) option.textContent = number(Number(option.value))
 }
 
 function serialize(nextPreferences = preferences, nextRecords = records, nextUnlocks = unlockedThemes) {
@@ -674,8 +673,8 @@ async function playComputer() {
 }
 
 function updateThreePairsPoints() {
-  threePairsPoints.disabled = !configuring || !threePairsToggle.checked
-  threePairsPoints.closest('label').hidden = threePairsPoints.disabled
+  threePairsField.disabled = !configuring || !threePairsToggle.checked
+  threePairsField.hidden = threePairsField.disabled
 }
 
 threePairsToggle.addEventListener('change', updateThreePairsPoints)
@@ -687,7 +686,7 @@ function showNewGame(opener, options) {
   $('opponents-field').hidden = !options
   $('straight').checked = preferences.bonusStraight
   threePairsToggle.checked = preferences.bonusThreePairs
-  threePairsPoints.value = String(preferences.threePairsPoints)
+  threePairsOptions.value = String(preferences.threePairsPoints)
   updateThreePairsPoints()
   $('bust-penalty').checked = preferences.bustPenalty
   opponentOptions.value = String(preferences.opponents)
@@ -815,7 +814,7 @@ newGameForm.addEventListener('submit', event => {
     opponents: Number(opponentOptions.value),
     bonusStraight: $('straight').checked,
     bonusThreePairs: threePairsToggle.checked,
-    threePairsPoints: threePairsPoints.disabled ? preferences.threePairsPoints : Number(threePairsPoints.value),
+    threePairsPoints: threePairsField.disabled ? preferences.threePairsPoints : Number(threePairsOptions.value),
   }
   $('new-game').close()
   startGame(configuring ? rules : undefined)

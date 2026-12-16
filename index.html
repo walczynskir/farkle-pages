@@ -18,7 +18,7 @@
   <link rel="stylesheet" href="vendor/games-chest-ui/dice-table.css?v=0.78.2">
   <link rel="stylesheet" href="vendor/games-chest-ui/player-avatar.css?v=0.69.0">
   <link rel="stylesheet" href="vendor/games-chest-ui/shared-player-editor.css">
-  <link rel="stylesheet" href="game.css?v=0.16.1">
+  <link rel="stylesheet" href="game.css?v=0.16.2">
   <link rel="stylesheet" href="vendor/games-chest-ui/shared-game.css">
   <link rel="stylesheet" href="vendor/games-chest-ui/shared-theme-components.css?v=0.25.1">
   <link rel="stylesheet" href="vendor/games-chest-ui/shared-theme-gallery.css?v=0.64.0">
@@ -154,7 +154,7 @@
   </section>
   <div class="footer-details">
     <a id="credits-link" href="credits.html" data-footer-copy="credits" translate="no">Autorzy i licencje</a>
-    <span id="footer-version" translate="no">v0.16.1</span>
+    <span id="footer-version" translate="no">v0.16.2</span>
     <span id="save-note" role="status" translate="no"></span>
   </div>
 </footer>
@@ -172,9 +172,19 @@
         <label class="rule-choice"><input id="three-pairs" type="checkbox">
           <span data-text="threePairsRule">Trzy różne pary</span>
         </label>
-        <label class="bonus-points" hidden><span data-text="threePairsPoints">Punkty za trzy pary</span>
-          <select id="three-pairs-points" disabled></select>
-        </label>
+        <fieldset id="three-pairs-points" hidden disabled>
+          <legend data-text="threePairsPoints">Punkty za trzy pary</legend>
+          <div class="new-game-choices">
+            <div>
+              <input id="three-pairs-750" type="radio" name="threePairsPoints" value="750" checked>
+              <label for="three-pairs-750" class="gc-new-game-dialog__option" data-number="750">750</label>
+            </div>
+            <div>
+              <input id="three-pairs-1500" type="radio" name="threePairsPoints" value="1500">
+              <label for="three-pairs-1500" class="gc-new-game-dialog__option" data-number="1500">1500</label>
+            </div>
+          </div>
+        </fieldset>
       </fieldset>
       <div id="bust-penalty-field">
         <label class="rule-choice"><input id="bust-penalty" type="checkbox" aria-describedby="bust-penalty-detail">
@@ -184,7 +194,7 @@
       </div>
       <fieldset id="opponents-field">
         <legend data-text="opponents">Przeciwnicy komputerowi</legend>
-        <div class="opponent-choices">
+        <div class="new-game-choices">
           <div>
             <input id="opponents-one" type="radio" name="opponents" value="1" checked>
             <label for="opponents-one" class="gc-new-game-dialog__option" data-number="1">1</label>
@@ -312,7 +322,7 @@
 <script src="vendor/games-chest-ui/games-chest-menu.js?v=0.63.0" data-game="farkle"></script>
 <script src="vendor/games-chest-ui/shared-footer.js"></script>
 <script src="vendor/games-chest-ui/shared-welcome.js?v=0.65.1"></script>
-<script id="game-entry" type="module" src="app.mjs?v=0.16.1"
+<script id="game-entry" type="module" src="app.mjs?v=0.16.2"
   data-pwa-install="vendor/games-chest-ui/game-install.js"
   data-pwa-update="vendor/games-chest-ui/game-update.js"></script>
 </body>
