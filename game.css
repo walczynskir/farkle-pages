@@ -196,6 +196,7 @@ h2 { font-size: 1.15rem; }
 .turn-points > div { display: flex; align-items: baseline; gap: .3rem; min-inline-size: 0; }
 .turn-points dd { margin: 0; }
 #table-felt {
+  -webkit-tap-highlight-color: transparent;
   grid-template-rows: calc(44px + 1.54rem + 1px) minmax(0, 1fr);
   /* Keep three 44 px dice targets separated on the narrowest table. */
   padding-inline: clamp(.25rem, calc((var(--felt-width) - 154px) / 2), calc(var(--seat-width) / 2 + .25rem));
