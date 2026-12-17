@@ -405,9 +405,9 @@ function commitRound(next) {
   render()
 }
 
-function updateRound(match, layout = round.layout) {
+function updateRound(match, layout = round.layout, awaitingBustConfirmation = false) {
   const { lastTurn } = match
-  const next = { ...round, match, layout }
+  const next = { ...round, match, layout, awaitingBustConfirmation }
   if (lastTurn && lastTurn !== round.match.lastTurn) {
     next.earlierTurnsUnknown = earlierTurnsUnknown(round)
     next.scoreTurns = [...(round.scoreTurns ?? []), { player: lastTurn.player, points: lastTurn.points }]
@@ -512,9 +512,10 @@ function message(match, points, nextCount) {
     return penalty ? penalty + ' ' + resultText : resultText
   }
   if (!turn.rolls && lastTurn) {
-    return penalty || t(lastTurn.reason === 'bust' ? 'bust' : 'banked', {
+    const resultText = penalty || t(lastTurn.reason === 'bust' ? 'bust' : 'banked', {
       player: playerName(lastTurn.player), points: number(lastTurn.reason === 'bust' ? lastTurn.lost : lastTurn.points),
     })
+    return round.awaitingBustConfirmation ? resultText + ' ' + t('tapToContinue') : resultText
   }
   if (player !== HUMAN) return ''
   if (!turn.rolls) return t('opening', { points: number(minimumToBank(match)) })
@@ -545,7 +546,7 @@ function renderRewardNotice() {
 }
 
 function render() {
-  const { match, layout } = round
+  const { match, layout, awaitingBustConfirmation } = round
   const { turn, player, scores, lastTurn, finalBy } = match
   const human = Boolean(turn && player === HUMAN)
   const points = scoreSelection(match, selection)
@@ -555,7 +556,8 @@ function render() {
   const bankable = ready && (turn.needsSelection
     ? bankPoints >= minimumToBank(match)
     : canBank(match))
-  const active = flight?.player ?? (turn ? player : null)
+  const canContinue = awaitingBustConfirmation === true && !flight
+  const active = flight?.player ?? (canContinue ? HUMAN : turn ? player : null)
   const winners = flight ? [] : winningPlayers(match)
   $('table-play-area').dataset.playerCount = scores.length
   renderAvatars(scores.length)
@@ -582,7 +584,7 @@ function render() {
   $('bust-penalty-rule').hidden = !match.bustPenalty
   $('help-bust').hidden = Boolean(match.bustPenalty)
   $('help-bust-penalty').hidden = !match.bustPenalty
-  const turnLabel = active === null ? 'finished' : active === HUMAN ? 'humanTurn'
+  const turnLabel = canContinue ? 'humanTurnEnded' : active === null ? 'finished' : active === HUMAN ? 'humanTurn'
     : scores.length === 2 ? 'computerTurn' : 'computerTurnNumber'
   $('turn-label').textContent = active !== HUMAN && preferences.names[active]
     ? t('namedTurn', { name: playerName(active) })
@@ -595,13 +597,15 @@ function render() {
   const rollButton = $('roll')
   const bankButton = $('bank')
   const felt = $('table-felt')
-  rollButton.hidden = !human || (flight && !turn.rolls)
-  rollButton.disabled = !ready
+  rollButton.hidden = !canContinue && (!human || (flight && !turn.rolls))
+  rollButton.disabled = !canContinue && !ready
   felt.toggleAttribute('data-can-roll', ready)
+  felt.toggleAttribute('data-can-continue', canContinue)
   bankButton.hidden = !human || !turn.rolls
   bankButton.disabled = !bankable
   bankButton.textContent = ready && bankPoints > 0 ? t('bankAmount', { points: number(bankPoints) }) : t('bank')
-  rollButton.textContent = turn?.rolls ? t('rerollCount', { n: number(nextCount) }) : t('roll')
+  rollButton.textContent = canContinue ? t('continueTurn')
+    : turn?.rolls ? t('rerollCount', { n: number(nextCount) }) : t('roll')
   $('play-again').hidden = Boolean(turn)
 
   const shown = flight ?? (turn?.rolls ? turn : human ? null : lastTurn)
@@ -615,7 +619,7 @@ function render() {
   renderProgress()
   updateNewGame({ label: t('newGame'), startLabel: t('repeat'), optionsLabel: t('options'),
     confirmStart: Boolean(started && turn) })
-  renderUndoButtons(undoButtons, history, preferences.undo, Boolean(flight) || Boolean(turn && !human))
+  renderUndoButtons(undoButtons, history, preferences.undo, Boolean(flight || (turn && !human && !canContinue)))
   updateFullscreen()
   GameVictory(!flight && outcome(match) === 'wins', t('win'), $('table'))
 }
@@ -634,7 +638,8 @@ async function applyRoll(before, after) {
   const thrown = after.turn?.needsSelection ? after.turn : after.lastTurn
   const animate = diceView.canAnimate()
   if (animate) flight = { player, dice: thrown.dice, slots: turn.slots, pool: turn.pool }
-  updateRound(after, layout)
+  const awaitingBustConfirmation = Boolean(player === HUMAN && after.turn && thrown.reason === 'bust')
+  updateRound(after, layout, awaitingBustConfirmation)
   if (animate) {
     try { await diceView.animate(turn.slots, layout) }
     finally { flight = undefined; render() }
@@ -659,17 +664,23 @@ async function playerAction(action) {
   scheduleComputer()
 }
 
+function continueAfterBust() {
+  if (!round.awaitingBustConfirmation || flight || modalOpen()) return
+  commitRound({ ...round, awaitingBustConfirmation: false })
+  scheduleComputer()
+}
+
 function scheduleComputer() {
   clearTimeout(computerTimer)
   const { match } = round
-  if (match.turn && match.player !== HUMAN && !flight && !modalOpen()) {
+  if (match.turn && match.player !== HUMAN && !round.awaitingBustConfirmation && !flight && !modalOpen()) {
     computerTimer = setTimeout(playComputer, match.turn.needsSelection ? 420 : 520)
   }
 }
 
 async function playComputer() {
   const { match } = round
-  if (!match.turn || match.player === HUMAN || flight || modalOpen()) return
+  if (!match.turn || match.player === HUMAN || round.awaitingBustConfirmation || flight || modalOpen()) return
   const next = computerStep(match)
   const rolled = !match.turn.needsSelection
     && (next.turn?.needsSelection || next.lastTurn?.reason === 'bust' && next.player !== match.player)
@@ -717,7 +728,7 @@ function startGame(options = {}) {
 }
 
 function restoreHistory(move) {
-  if (flight || (round.match.turn && round.match.player !== HUMAN)) return
+  if (flight || (round.match.turn && round.match.player !== HUMAN && !round.awaitingBustConfirmation)) return
   const snapshot = history[move](round)
   if (!snapshot) return
   commitRound(restoreRound(snapshot))
@@ -827,9 +838,13 @@ newGameForm.addEventListener('submit', event => {
   startGame(configuring ? rules : undefined)
 })
 $('play-again').addEventListener('click', () => startGame())
-$('roll').addEventListener('click', () => playerAction('roll'))
+$('roll').addEventListener('click', () => {
+  if (round.awaitingBustConfirmation) continueAfterBust()
+  else playerAction('roll')
+})
 $('table-felt').addEventListener('click', event => {
-  if (!event.target.closest('button, #held-zone')) playerAction('roll')
+  if (round.awaitingBustConfirmation) continueAfterBust()
+  else if (!event.target.closest('button, #held-zone')) playerAction('roll')
 })
 $('bank').addEventListener('click', () => playerAction('bank'))
 $('language').addEventListener('change', event => setPreference('language', event.target.value))

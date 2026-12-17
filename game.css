@@ -202,7 +202,8 @@ h2 { font-size: 1.15rem; }
   /* Keep three 44 px dice targets separated on the narrowest table. */
   padding-inline: clamp(.25rem, calc((var(--felt-width) - 154px) / 2), calc(var(--seat-width) / 2 + .25rem));
 }
-.table-felt[data-can-roll] { cursor: pointer; }
+.table-felt:is([data-can-roll], [data-can-continue]) { cursor: pointer; }
+#table-felt[data-can-continue] :is(#held-zone, .die-button) { pointer-events: none; }
 #dice .die-button { --die-size: clamp(var(--held-die-size), calc(13cqw + 4px), 51px); }
 #held-dice .die-button { --die-size: var(--held-die-size); }
 #turn-status {
