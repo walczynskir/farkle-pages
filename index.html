@@ -18,7 +18,7 @@
   <link rel="stylesheet" href="vendor/games-chest-ui/dice-table.css?v=0.78.2">
   <link rel="stylesheet" href="vendor/games-chest-ui/player-avatar.css?v=0.69.0">
   <link rel="stylesheet" href="vendor/games-chest-ui/shared-player-editor.css">
-  <link rel="stylesheet" href="game.css?v=0.17.0">
+  <link rel="stylesheet" href="game.css?v=0.18.0">
   <link rel="stylesheet" href="vendor/games-chest-ui/shared-game.css">
   <link rel="stylesheet" href="vendor/games-chest-ui/shared-theme-components.css?v=0.25.1">
   <link rel="stylesheet" href="vendor/games-chest-ui/shared-theme-gallery.css?v=0.64.0">
@@ -154,7 +154,7 @@
   </section>
   <div class="footer-details">
     <a id="credits-link" href="credits.html" data-footer-copy="credits" translate="no">Autorzy i licencje</a>
-    <span id="footer-version" translate="no">v0.17.0</span>
+    <span id="footer-version" translate="no">v0.18.0</span>
     <span id="save-note" role="status" translate="no"></span>
   </div>
 </footer>
@@ -206,6 +206,23 @@
           <div>
             <input id="opponents-three" type="radio" name="opponents" value="3">
             <label for="opponents-three" class="gc-new-game-dialog__option" data-number="3">3</label>
+          </div>
+        </div>
+      </fieldset>
+      <fieldset id="difficulty-field">
+        <legend data-text="difficulty">Poziom komputera</legend>
+        <div class="new-game-choices">
+          <div>
+            <input id="difficulty-easy" type="radio" name="difficulty" value="easy">
+            <label for="difficulty-easy" class="gc-new-game-dialog__option" data-text="easy">Łatwy</label>
+          </div>
+          <div>
+            <input id="difficulty-medium" type="radio" name="difficulty" value="medium" checked>
+            <label for="difficulty-medium" class="gc-new-game-dialog__option" data-text="medium">Średni</label>
+          </div>
+          <div>
+            <input id="difficulty-hard" type="radio" name="difficulty" value="hard">
+            <label for="difficulty-hard" class="gc-new-game-dialog__option" data-text="hard">Trudny</label>
           </div>
         </div>
       </fieldset>
@@ -331,7 +348,7 @@
 <script src="vendor/games-chest-ui/games-chest-menu.js?v=0.63.0" data-game="farkle"></script>
 <script src="vendor/games-chest-ui/shared-footer.js"></script>
 <script src="vendor/games-chest-ui/shared-welcome.js?v=0.65.1"></script>
-<script id="game-entry" type="module" src="app.mjs?v=0.17.0"
+<script id="game-entry" type="module" src="app.mjs?v=0.18.0"
   data-pwa-install="vendor/games-chest-ui/game-install.js"
   data-pwa-update="vendor/games-chest-ui/game-update.js"></script>
 </body>

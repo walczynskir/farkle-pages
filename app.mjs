@@ -1,5 +1,5 @@
 import {
-  bank, BUST_PENALTY_FLOOR, canBank, createGame, DICE_COUNT, HUMAN, isOpponentCount, MAX_OPPONENTS,
+  bank, BUST_PENALTY_FLOOR, canBank, createGame, DEFAULT_DIFFICULTY, DICE_COUNT, DIFFICULTIES, HUMAN, isOpponentCount, MAX_OPPONENTS,
   minimumToBank, outcome, roll, scoreSelection, setAside, TARGET, winningPlayers,
 } from './src/engine.mjs'
 import { computerStep } from './src/computer.mjs'
@@ -32,10 +32,11 @@ const defaults = {
   language: 'pl', theme: 'classic', large: false, contrast: false, undo: false,
   bonusStraight: false, straightPoints: DEFAULT_STRAIGHT_POINTS,
   bonusThreePairs: false, threePairsPoints: DEFAULT_THREE_PAIRS_POINTS,
-  bustPenalty: false, opponents: 1, scoreTotalOnTop: true, avatarsLocked: false, names: [],
+  bustPenalty: false, opponents: 1, difficulty: DEFAULT_DIFFICULTY, scoreTotalOnTop: true, avatarsLocked: false, names: [],
 }
 const resultKeys = ['wins', 'losses', 'ties']
 const isBoolean = value => typeof value === 'boolean'
+const isDifficulty = value => DIFFICULTIES.includes(value)
 const areNames = value => Array.isArray(value) && value.length <= MAX_OPPONENTS + 1
   && value.every(name => typeof name === 'string' && name.length <= PLAYER_NAME_LIMIT)
 const idPattern = /^(?:[a-f\d]{32}|[a-f\d]{8}(?:-[a-f\d]{4}){3}-[a-f\d]{12})$/i
@@ -45,7 +46,7 @@ const backupSchema = {
   languages,
   options: {
     undo: isBoolean, bustPenalty: isBoolean, hideWelcome: isBoolean, ...bonusValidators,
-    opponents: isOpponentCount, scoreTotalOnTop: isBoolean,
+    opponents: isOpponentCount, difficulty: isDifficulty, scoreTotalOnTop: isBoolean,
     avatarsLocked: isBoolean, names: areNames,
   },
   validProgress: value => Boolean(value?.results && !Array.isArray(value.results)
@@ -86,6 +87,7 @@ for (const [name, valid] of Object.entries(bonusValidators)) {
 if (!languages.includes(preferences.language)) preferences.language = 'pl'
 if (!canSelectTheme(preferences.theme)) preferences.theme = 'classic'
 if (!isOpponentCount(preferences.opponents)) preferences.opponents = defaults.opponents
+if (!isDifficulty(preferences.difficulty)) preferences.difficulty = defaults.difficulty
 if (!isBoolean(preferences.bustPenalty)) preferences.bustPenalty = defaults.bustPenalty
 if (!isBoolean(preferences.scoreTotalOnTop)) preferences.scoreTotalOnTop = defaults.scoreTotalOnTop
 if (!isBoolean(preferences.avatarsLocked)) preferences.avatarsLocked = defaults.avatarsLocked
@@ -105,6 +107,7 @@ const history = createUndoHistory(savedRound ? saved.history : undefined)
 const undoButtons = { undo: $('undo'), redo: $('redo') }
 const newGameForm = $('new-game-form')
 const opponentOptions = newGameForm.elements.opponents
+const difficultyOptions = newGameForm.elements.difficulty
 const threePairsToggle = $('three-pairs')
 const threePairsField = $('three-pairs-points')
 const threePairsOptions = newGameForm.elements.threePairsPoints
@@ -702,12 +705,14 @@ function showNewGame(opener, options) {
   $('scoring-options').hidden = !options
   $('bust-penalty-field').hidden = !options
   $('opponents-field').hidden = !options
+  $('difficulty-field').hidden = !options
   $('straight').checked = preferences.bonusStraight
   threePairsToggle.checked = preferences.bonusThreePairs
   threePairsOptions.value = String(preferences.threePairsPoints)
   updateThreePairsPoints()
   $('bust-penalty').checked = preferences.bustPenalty
   opponentOptions.value = String(preferences.opponents)
+  difficultyOptions.value = preferences.difficulty
   $('replacement').hidden = !started || !round.match.turn
   openNewGame({ opener, initialFocus: options ? $('straight') : $('new-game').querySelector('[data-gc-dialog-cancel]') })
 }
@@ -762,7 +767,7 @@ async function prepareBackup(file) {
     const text = await file.text()
     const options = JSON.parse(text)?.configuration?.options ?? {}
     const validators = { ...backupSchema.options }
-    for (const name of ['opponents', 'scoreTotalOnTop', 'avatarsLocked', 'names', 'bustPenalty',
+    for (const name of ['opponents', 'difficulty', 'scoreTotalOnTop', 'avatarsLocked', 'names', 'bustPenalty',
       'bonusThreePairs', 'straightPoints', 'threePairsPoints']) {
       if (!Object.hasOwn(options, name)) delete validators[name]
     }
@@ -830,6 +835,7 @@ newGameForm.addEventListener('submit', event => {
   const rules = {
     bustPenalty: $('bust-penalty').checked,
     opponents: Number(opponentOptions.value),
+    difficulty: difficultyOptions.value,
     bonusStraight: $('straight').checked,
     bonusThreePairs: threePairsToggle.checked,
     threePairsPoints: threePairsField.disabled ? preferences.threePairsPoints : Number(threePairsOptions.value),
