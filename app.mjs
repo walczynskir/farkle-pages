@@ -825,9 +825,12 @@ function applyBackup() {
 function updateFullscreen() {
   const active = document.fullscreenElement === $('game') || $('game').classList.contains('expanded')
   document.body.toggleAttribute('data-gc-page-fullscreen', active)
-  const summaryAnchor = $(compactLandscape.matches ? 'table-actions' : 'turn-status')
   const summary = $('table-summary')
-  if (summary.nextElementSibling !== summaryAnchor) summaryAnchor.before(summary)
+  if (compactLandscape.matches) {
+    if (summary.nextElementSibling !== $('table-actions')) $('table-actions').before(summary)
+  } else if (summary.parentElement !== $('table-feedback')) {
+    $('table-feedback').append(summary)
+  }
   const button = $('fullscreen')
   const label = t(active ? 'exitFullscreen' : 'fullscreen')
   accessible(button, label)

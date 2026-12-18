@@ -1,5 +1,5 @@
-const release = "0.19.0"
-const revision = "3e1bb6c5c6097fd1"
+const release = "0.20.0"
+const revision = "8bbaff24f467aecd"
 const files = [
   "UI-NOTICES.md",
   "app.mjs",
@@ -46,6 +46,7 @@ const files = [
   "vendor/games-chest-ui/game-page.css",
   "vendor/games-chest-ui/game-page.js",
   "vendor/games-chest-ui/game-panel.css",
+  "vendor/games-chest-ui/game-prompt.css",
   "vendor/games-chest-ui/game-toolbar.css",
   "vendor/games-chest-ui/game-toolbar.js",
   "vendor/games-chest-ui/game-update.css",
@@ -77,6 +78,8 @@ const files = [
   "vendor/games-chest-ui/orange-grove.webp",
   "vendor/games-chest-ui/player-avatar.css",
   "vendor/games-chest-ui/player-avatar.js",
+  "vendor/games-chest-ui/player-seat.css",
+  "vendor/games-chest-ui/player-seat.js",
   "vendor/games-chest-ui/progress-bar.css",
   "vendor/games-chest-ui/progress-overview.css",
   "vendor/games-chest-ui/progress-overview.js",

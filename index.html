@@ -15,10 +15,10 @@
   <link rel="icon" href="farkle-favicon.png" type="image/png" sizes="32x32">
   <link rel="stylesheet" href="vendor/games-chest-ui/shared-palettes.css?v=0.25.1">
   <link rel="stylesheet" href="vendor/games-chest-ui/dice.css">
-  <link rel="stylesheet" href="vendor/games-chest-ui/dice-table.css?v=0.78.2">
+  <link rel="stylesheet" href="vendor/games-chest-ui/dice-table.css?v=0.87.0">
   <link rel="stylesheet" href="vendor/games-chest-ui/player-avatar.css?v=0.69.0">
   <link rel="stylesheet" href="vendor/games-chest-ui/shared-player-editor.css">
-  <link rel="stylesheet" href="game.css?v=0.18.0">
+  <link rel="stylesheet" href="game.css?v=0.20.0">
   <link rel="stylesheet" href="vendor/games-chest-ui/shared-game.css">
   <link rel="stylesheet" href="vendor/games-chest-ui/shared-theme-components.css?v=0.25.1">
   <link rel="stylesheet" href="vendor/games-chest-ui/shared-theme-gallery.css?v=0.64.0">
@@ -44,6 +44,7 @@
 <link rel="stylesheet" href="vendor/games-chest-ui/game-page.css?v=0.61.0">
 <link rel="stylesheet" href="vendor/games-chest-ui/progress-overview.css?v=0.62.0">
 <script src="vendor/games-chest-ui/progress-overview.js?v=0.62.0"></script>
+  <link rel="stylesheet" href="vendor/games-chest-ui/game-prompt.css?v=0.87.0">
 </head>
 <body class="gc-game-page" data-gc-page-scroll="main" data-gc-page-theme>
 <header data-gc-page-part="header" class="gc-theme-header" id="game-header" data-gc-header-inline>
@@ -114,9 +115,9 @@
             </dl>
             <p id="theme-reward-notice" role="status" aria-atomic="true"></p>
           </div>
-          <p id="turn-status" role="status"></p>
         </div>
       </div>
+      <p class="gc-game-prompt" id="turn-status" role="status"></p>
     </div>
     <div class="table-controls">
       <div id="table-actions" class="table-actions" data-gc-button-frames>
@@ -154,7 +155,7 @@
   </section>
   <div class="footer-details">
     <a id="credits-link" href="credits.html" data-footer-copy="credits" translate="no">Autorzy i licencje</a>
-    <span id="footer-version" translate="no">v0.19.0</span>
+    <span id="footer-version" translate="no">v0.20.0</span>
     <span id="save-note" role="status" translate="no"></span>
   </div>
 </footer>
@@ -355,7 +356,7 @@
 <script src="vendor/games-chest-ui/games-chest-menu.js?v=0.63.0" data-game="farkle"></script>
 <script src="vendor/games-chest-ui/shared-footer.js"></script>
 <script src="vendor/games-chest-ui/shared-welcome.js?v=0.65.1"></script>
-<script id="game-entry" type="module" src="app.mjs?v=0.19.0"
+<script id="game-entry" type="module" src="app.mjs?v=0.20.0"
   data-pwa-install="vendor/games-chest-ui/game-install.js"
   data-pwa-update="vendor/games-chest-ui/game-update.js"></script>
 </body>
