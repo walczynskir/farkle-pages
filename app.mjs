@@ -32,7 +32,8 @@ const defaults = {
   language: 'pl', theme: 'classic', large: false, contrast: false, undo: false,
   bonusStraight: false, straightPoints: DEFAULT_STRAIGHT_POINTS,
   bonusThreePairs: false, threePairsPoints: DEFAULT_THREE_PAIRS_POINTS,
-  bustPenalty: false, opponents: 1, difficulty: DEFAULT_DIFFICULTY, scoreTotalOnTop: true, avatarsLocked: false, names: [],
+  bustPenalty: false, finishMinimum: false, opponents: 1, difficulty: DEFAULT_DIFFICULTY,
+  scoreTotalOnTop: true, avatarsLocked: false, names: [],
 }
 const resultKeys = ['wins', 'losses', 'ties']
 const isBoolean = value => typeof value === 'boolean'
@@ -45,7 +46,7 @@ const backupSchema = {
   game: 'farkle',
   languages,
   options: {
-    undo: isBoolean, bustPenalty: isBoolean, hideWelcome: isBoolean, ...bonusValidators,
+    undo: isBoolean, bustPenalty: isBoolean, finishMinimum: isBoolean, hideWelcome: isBoolean, ...bonusValidators,
     opponents: isOpponentCount, difficulty: isDifficulty, scoreTotalOnTop: isBoolean,
     avatarsLocked: isBoolean, names: areNames,
   },
@@ -89,6 +90,7 @@ if (!canSelectTheme(preferences.theme)) preferences.theme = 'classic'
 if (!isOpponentCount(preferences.opponents)) preferences.opponents = defaults.opponents
 if (!isDifficulty(preferences.difficulty)) preferences.difficulty = defaults.difficulty
 if (!isBoolean(preferences.bustPenalty)) preferences.bustPenalty = defaults.bustPenalty
+if (!isBoolean(preferences.finishMinimum)) preferences.finishMinimum = defaults.finishMinimum
 if (!isBoolean(preferences.scoreTotalOnTop)) preferences.scoreTotalOnTop = defaults.scoreTotalOnTop
 if (!isBoolean(preferences.avatarsLocked)) preferences.avatarsLocked = defaults.avatarsLocked
 if (!areNames(preferences.names)) preferences.names = defaults.names
@@ -532,8 +534,10 @@ function message(match, points, nextCount) {
     }
     return t(selection.length ? 'invalid' : 'chooseDice')
   }
-  const missing = minimumToBank(match) - turn.pool - points
-  if (missing > 0) return t('belowMinimum', { points: number(missing) })
+  const bankPoints = turn.pool + points
+  const minimum = minimumToBank(match, bankPoints)
+  const missing = minimum - bankPoints
+  if (missing > 0) return t(minimum > minimumToBank(match) ? 'belowFinishMinimum' : 'belowMinimum', { points: number(missing) })
   return nextCount === DICE_COUNT ? t('hotDice') : ''
 }
 
@@ -557,7 +561,7 @@ function render() {
   const nextCount = turn ? (turn.slots.length - (points === null ? 0 : selection.length) || DICE_COUNT) : 0
   const ready = Boolean(human && !flight && (!turn.needsSelection || points !== null))
   const bankable = ready && (turn.needsSelection
-    ? bankPoints >= minimumToBank(match)
+    ? bankPoints >= minimumToBank(match, bankPoints)
     : canBank(match))
   const canContinue = awaitingBustConfirmation === true && !flight
   const active = flight?.player ?? (canContinue ? HUMAN : turn ? player : null)
@@ -587,6 +591,7 @@ function render() {
   $('bust-penalty-rule').hidden = !match.bustPenalty
   $('help-bust').hidden = Boolean(match.bustPenalty)
   $('help-bust-penalty').hidden = !match.bustPenalty
+  $('help-finish-minimum').hidden = !match.finishMinimum
   const turnLabel = canContinue ? 'humanTurnEnded' : active === null ? 'finished' : active === HUMAN ? 'humanTurn'
     : scores.length === 2 ? 'computerTurn' : 'computerTurnNumber'
   $('turn-label').textContent = active !== HUMAN && preferences.names[active]
@@ -704,6 +709,7 @@ function showNewGame(opener, options) {
   configuring = options
   $('scoring-options').hidden = !options
   $('bust-penalty-field').hidden = !options
+  $('finish-minimum-field').hidden = !options
   $('opponents-field').hidden = !options
   $('difficulty-field').hidden = !options
   $('straight').checked = preferences.bonusStraight
@@ -711,6 +717,7 @@ function showNewGame(opener, options) {
   threePairsOptions.value = String(preferences.threePairsPoints)
   updateThreePairsPoints()
   $('bust-penalty').checked = preferences.bustPenalty
+  $('finish-minimum').checked = preferences.finishMinimum
   opponentOptions.value = String(preferences.opponents)
   difficultyOptions.value = preferences.difficulty
   $('replacement').hidden = !started || !round.match.turn
@@ -767,7 +774,7 @@ async function prepareBackup(file) {
     const text = await file.text()
     const options = JSON.parse(text)?.configuration?.options ?? {}
     const validators = { ...backupSchema.options }
-    for (const name of ['opponents', 'difficulty', 'scoreTotalOnTop', 'avatarsLocked', 'names', 'bustPenalty',
+    for (const name of ['opponents', 'difficulty', 'scoreTotalOnTop', 'avatarsLocked', 'names', 'bustPenalty', 'finishMinimum',
       'bonusThreePairs', 'straightPoints', 'threePairsPoints']) {
       if (!Object.hasOwn(options, name)) delete validators[name]
     }
@@ -834,6 +841,7 @@ newGameForm.addEventListener('submit', event => {
   if (flight) return
   const rules = {
     bustPenalty: $('bust-penalty').checked,
+    finishMinimum: $('finish-minimum').checked,
     opponents: Number(opponentOptions.value),
     difficulty: difficultyOptions.value,
     bonusStraight: $('straight').checked,

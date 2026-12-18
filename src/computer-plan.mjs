@@ -1,4 +1,4 @@
-import { allSlots, bustDeduction, highestRivalScore, minimumToBank, TARGET } from './engine.mjs'
+import { allSlots, bustDeduction, FINISH_BANK_MINIMUM, highestRivalScore, minimumToBank, TARGET } from './engine.mjs'
 import { DICE_COUNT, POINT_UNIT, scoringBonuses, scoringSelections } from './scoring.mjs'
 
 const factorial = [1, 1, 2, 6, 24, 120, 720]
@@ -63,12 +63,12 @@ function expectedRollValue({ scoring, busts }, count, selectionValue, bustValue 
   return weighted / DICE_COUNT ** count
 }
 
-function buildPlan(distribution, minimum, start, goal, tie, maxDeduction) {
+function buildPlan(distribution, minimum, start, goal, tie, maxDeduction, finishGapStart) {
   const final = tie !== null
   const values = allSlots.map(() => new Float64Array(goal - start))
   const rolls = allSlots.map(() => new Float64Array(goal - start))
   const bankValue = pool => {
-    if (pool < minimum) return 0
+    if (pool < minimum || (pool >= finishGapStart && pool < FINISH_BANK_MINIMUM / POINT_UNIT)) return 0
     if (!final) return pool
     if (pool === tie) return .5
     return pool > tie ? 1 : 0
@@ -99,10 +99,13 @@ function buildPlan(distribution, minimum, start, goal, tie, maxDeduction) {
 export function hardPlan(game) {
   const ownScore = game.scores[game.player]
   const minimum = minimumToBank(game) / POINT_UNIT
+  const finish = Math.ceil((TARGET - ownScore) / POINT_UNIT)
+  const finishFloor = minimumToBank(game, TARGET - ownScore) / POINT_UNIT
+  const finishGapStart = finish > 0 && finish < finishFloor ? finish : Infinity
   const tie = game.finalBy === null ? null : (highestRivalScore(game) - ownScore) / POINT_UNIT
   const goal = tie === null
-    ? Math.max(minimum, Math.ceil((TARGET - ownScore) / POINT_UNIT))
-    : Math.max(minimum, Math.floor(tie) + 1)
+    ? Math.max(finishFloor, finish)
+    : Math.max(finishFloor, Math.floor(tie) + 1)
   // A player can keep accumulating above the target. For a very large lead, plan
   // towards an intermediate milestone and recalculate as the pool approaches it.
   const pool = game.turn.pool / POINT_UNIT
@@ -110,15 +113,14 @@ export function hardPlan(game) {
   const start = cap > TARGET / POINT_UNIT ? Math.min(pool, cap) : 0
   const maxDeduction = tie === null ? bustDeduction(game, ownScore) / POINT_UNIT : 0
   const distribution = allRollDistributions(game)
-  const key = [distribution.key, minimum, start, cap, tie, maxDeduction].join('|')
+  const key = [distribution.key, minimum, start, cap, tie, maxDeduction, finishGapStart].join('|')
   if (key !== lastPlan?.key) {
-    lastPlan = { key, plan: buildPlan(distribution.rolls, minimum, start, cap, tie, maxDeduction) }
+    lastPlan = { key, plan: buildPlan(distribution.rolls, minimum, start, cap, tie, maxDeduction, finishGapStart) }
   }
   return lastPlan.plan
 }
 
-function lastTurnValueByLead(distribution) {
-  const maxLead = TARGET / POINT_UNIT
+function lastTurnValueByLead(distribution, maxLead = TARGET / POINT_UNIT, tieValue = .5) {
   const values = allSlots.map(() => new Float64Array(maxLead + 1))
   // The opponent is behind. Reaching a tie also satisfies the banking minimum:
   // an opponent with no banked points is at least TARGET points behind.
@@ -126,7 +128,7 @@ function lastTurnValueByLead(distribution) {
     for (const [index, outcomes] of distribution.entries()) {
       const reroll = expectedRollValue(outcomes, index + 1, (points, remaining) =>
         points > lead ? 1 : values[remaining - 1][lead - points])
-      values[index][lead] = Math.max(lead === 0 ? .5 : 0, reroll)
+      values[index][lead] = Math.max(lead === 0 ? tieValue : 0, reroll)
     }
   }
   return values[DICE_COUNT - 1]
@@ -139,8 +141,15 @@ export function finalRoundValues(game, pool, count) {
   const reply = distribution.reply ??= lastTurnValueByLead(distribution.rolls)
   // Use the opponent's odds at TARGET as an upper bound for larger leads.
   // Combine the individual estimates to account for every opponent's reply.
-  const value = score => rivals.reduce((chance, rival) =>
-    chance * (1 - reply[Math.min(score - rival, reply.length - 1)]), 1)
+  const value = score => rivals.reduce((chance, rival) => {
+    const lead = score - rival
+    const finishFloor = FINISH_BANK_MINIMUM / POINT_UNIT
+    // At a smaller lead, a legal finish needs 500 points and always beats the leader.
+    const rivalValue = game.finishMinimum === true && lead < finishFloor
+      ? (distribution.closeReply ??= lastTurnValueByLead(distribution.rolls, finishFloor - 1, 0).at(-1))
+      : reply[Math.min(lead, reply.length - 1)]
+    return chance * (1 - rivalValue)
+  }, 1)
   const bank = value(total)
   // Compare banking now with rolling once more and banking any scoring result.
   // Count a bust as a loss to require a clear benefit before taking that risk.

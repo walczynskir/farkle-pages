@@ -5,7 +5,7 @@ import { bestSelection, scoringSelections } from './scoring.mjs'
 const bankAt = [0, 200, 300, 450, 550, 650, 850]
 
 function canTriggerFinalRound(game, pool) {
-  return game.finalBy === null && pool >= minimumToBank(game) && game.scores[game.player] + pool >= TARGET
+  return game.finalBy === null && pool >= minimumToBank(game, pool) && game.scores[game.player] + pool >= TARGET
 }
 
 function hardSelection(game) {

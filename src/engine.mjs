@@ -4,6 +4,7 @@ import {
 
 export { DICE_COUNT }
 export const TARGET = 10000
+export const FINISH_BANK_MINIMUM = 500
 export const BUST_PENALTY_FLOOR = 1000
 export const HUMAN = 0
 export const COMPUTER = 1
@@ -22,7 +23,7 @@ export function isOpponentCount(count) {
 
 export function createGame({ bonusStraight = false, bonusThreePairs = false,
   straightPoints = DEFAULT_STRAIGHT_POINTS, threePairsPoints = DEFAULT_THREE_PAIRS_POINTS,
-  bustPenalty = false, difficulty = DEFAULT_DIFFICULTY, opponents = 1 } = {}) {
+  bustPenalty = false, finishMinimum = false, difficulty = DEFAULT_DIFFICULTY, opponents = 1 } = {}) {
   if (!DIFFICULTIES.includes(difficulty)) throw new RangeError('Unknown computer difficulty')
   if (!isOpponentCount(opponents)) throw new RangeError('Choose one to three computer opponents')
   if (!isBonusPoints(straightPoints) || !isBonusPoints(threePairsPoints)) throw new RangeError('Invalid bonus points')
@@ -32,6 +33,7 @@ export function createGame({ bonusStraight = false, bonusThreePairs = false,
     straightPoints,
     threePairsPoints,
     bustPenalty: bustPenalty === true,
+    finishMinimum: finishMinimum === true,
     difficulty,
     scores: Array(opponents + 1).fill(0),
     player: HUMAN,
@@ -41,8 +43,12 @@ export function createGame({ bonusStraight = false, bonusThreePairs = false,
   }
 }
 
-export function minimumToBank(game) {
-  return game.scores[game.player] > 0 || game.hasBanked?.[game.player] ? 50 : 500
+export function minimumToBank(game, pool = 0) {
+  const score = game.scores[game.player]
+  const minimum = score > 0 || game.hasBanked?.[game.player] ? 50 : 500
+  return game.finishMinimum === true && score < TARGET && score + pool >= TARGET
+    ? Math.max(minimum, FINISH_BANK_MINIMUM)
+    : minimum
 }
 
 export function bustDeduction(game, pool) {
@@ -118,7 +124,7 @@ export function roll(game, rollDie = randomDie) {
 
 export function canBank(game) {
   const { turn } = game
-  return Boolean(turn && !turn.needsSelection && turn.pool >= minimumToBank(game))
+  return Boolean(turn && !turn.needsSelection && turn.pool >= minimumToBank(game, turn.pool))
 }
 
 export function bank(game) {
