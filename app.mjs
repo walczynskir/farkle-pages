@@ -109,7 +109,7 @@ const history = createUndoHistory(savedRound ? saved.history : undefined)
 const undoButtons = { undo: $('undo'), redo: $('redo') }
 const newGameForm = $('new-game-form')
 const opponentOptions = newGameForm.elements.opponents
-const difficultyOptions = newGameForm.elements.difficulty
+const difficultySlider = GamesChestLevelSlider.mount($('difficulty-field'), { id: 'difficulty' })
 const threePairsToggle = $('three-pairs')
 const threePairsField = $('three-pairs-points')
 const threePairsOptions = newGameForm.elements.threePairsPoints
@@ -719,7 +719,10 @@ function showNewGame(opener, options) {
   $('bust-penalty').checked = preferences.bustPenalty
   $('finish-minimum').checked = preferences.finishMinimum
   opponentOptions.value = String(preferences.opponents)
-  difficultyOptions.value = preferences.difficulty
+  difficultySlider.set({
+    label: t('difficulty'), value: preferences.difficulty,
+    levels: DIFFICULTIES.map(value => ({ value, label: t(value) })),
+  })
   $('replacement').hidden = !started || !round.match.turn
   openNewGame({ opener, initialFocus: options ? $('straight') : $('new-game').querySelector('[data-gc-dialog-cancel]') })
 }
@@ -846,7 +849,7 @@ newGameForm.addEventListener('submit', event => {
     bustPenalty: $('bust-penalty').checked,
     finishMinimum: $('finish-minimum').checked,
     opponents: Number(opponentOptions.value),
-    difficulty: difficultyOptions.value,
+    difficulty: difficultySlider.value,
     bonusStraight: $('straight').checked,
     bonusThreePairs: threePairsToggle.checked,
     threePairsPoints: threePairsField.disabled ? preferences.threePairsPoints : Number(threePairsOptions.value),

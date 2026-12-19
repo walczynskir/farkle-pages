@@ -232,16 +232,15 @@ h2 { font-size: 1.15rem; }
 @container gc-dice-table (inline-size < 19rem) {
   #table-feedback > .table-summary { block-size: 3.45rem; }
 }
-.new-game-fields, .new-game-fields label { display: grid; gap: .65rem; }
+.new-game-fields, .new-game-fields > label, .new-game-choices label { display: grid; gap: .65rem; }
 .new-game-fields .rule-choice { display: flex; align-items: center; min-block-size: 44px; cursor: pointer; }
 .new-game-fields fieldset { min-inline-size: 0; margin: 0; padding: 0; border: 0; }
 .new-game-fields legend { padding: 0; }
 .new-game-fields #three-pairs-points { margin-block-end: .3rem; }
-:is(#three-pairs-points, #opponents-field, #difficulty-field) legend { margin-block-end: .4rem; }
+:is(#three-pairs-points, #opponents-field) legend { margin-block-end: .4rem; }
 .new-game-choices { display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; gap: .4rem; }
 .new-game-choices > div { position: relative; display: grid; }
 .new-game-choices label { min-block-size: 44px; place-items: center; cursor: pointer; }
-#difficulty-field label { overflow-wrap: anywhere; }
 .settings-body p + p { margin-block-start: .7em; }
 .help-section + .help-section { margin-block-start: 1em; }
 .help-steps { margin-block: 0 .75em; padding-inline-start: 1.5em; }
