@@ -237,7 +237,7 @@ h2 { font-size: 1.15rem; }
 .new-game-fields fieldset { min-inline-size: 0; margin: 0; padding: 0; border: 0; }
 .new-game-fields legend { padding: 0; }
 .new-game-fields #three-pairs-points { margin-block-end: .3rem; }
-:is(#three-pairs-points, #opponents-field) legend { margin-block-end: .4rem; }
+#three-pairs-points legend { margin-block-end: .4rem; }
 .new-game-choices { display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; gap: .4rem; }
 .new-game-choices > div { position: relative; display: grid; }
 .new-game-choices label { min-block-size: 44px; place-items: center; cursor: pointer; }

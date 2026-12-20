@@ -18,15 +18,16 @@
   <link rel="stylesheet" href="vendor/games-chest-ui/dice-table.css?v=0.87.0">
   <link rel="stylesheet" href="vendor/games-chest-ui/player-avatar.css?v=0.69.0">
   <link rel="stylesheet" href="vendor/games-chest-ui/shared-player-editor.css">
-  <link rel="stylesheet" href="game.css?v=0.21.0">
+  <link rel="stylesheet" href="game.css?v=0.22.0">
   <link rel="stylesheet" href="vendor/games-chest-ui/shared-game.css">
   <link rel="stylesheet" href="vendor/games-chest-ui/shared-theme-components.css?v=0.25.1">
   <link rel="stylesheet" href="vendor/games-chest-ui/shared-theme-gallery.css?v=0.64.0">
   <link rel="stylesheet" href="vendor/games-chest-ui/new-game-button.css?v=0.26.1">
   <link rel="stylesheet" href="vendor/games-chest-ui/game-toolbar.css?v=0.25.1">
-  <link rel="stylesheet" href="vendor/games-chest-ui/dialog-buttons.css?v=0.25.1">
+  <link rel="stylesheet" href="vendor/games-chest-ui/dialog-buttons.css?v=0.96.0">
   <link rel="stylesheet" href="vendor/games-chest-ui/new-game-dialog.css?v=0.58.1">
-  <link rel="stylesheet" href="vendor/games-chest-ui/level-slider.css?v=0.95.0">
+  <link rel="stylesheet" href="vendor/games-chest-ui/level-slider.css?v=0.96.0">
+  <link rel="stylesheet" href="vendor/games-chest-ui/player-setup.css?v=0.96.0">
   <link rel="stylesheet" href="vendor/games-chest-ui/dialog-window.css?v=0.65.1">
   <link rel="stylesheet" href="vendor/games-chest-ui/help-dialog.css">
   <link rel="stylesheet" href="vendor/games-chest-ui/scorecard.css?v=0.79.1">
@@ -156,7 +157,7 @@
   </section>
   <div class="footer-details">
     <a id="credits-link" href="credits.html" data-footer-copy="credits" translate="no">Autorzy i licencje</a>
-    <span id="footer-version" translate="no">v0.21.0</span>
+    <span id="footer-version" translate="no">v0.22.0</span>
     <span id="save-note" role="status" translate="no"></span>
   </div>
 </footer>
@@ -166,6 +167,7 @@
     <div class="gc-new-game-dialog__header"><h2 data-text="newGame">Nowa gra</h2></div>
     <div class="gc-new-game-dialog__body new-game-fields">
       <p id="replacement" data-gc-dialog-warning data-text="abandon" hidden>Nowa gra zakończy bieżącą rozgrywkę i zapisze ją jako przegraną.</p>
+      <div id="player-setup"></div>
       <fieldset id="scoring-options">
         <legend data-text="bonusCombinations">Układy dodatkowe</legend>
         <label class="rule-choice"><input id="straight" type="checkbox">
@@ -200,24 +202,6 @@
         </label>
         <small id="finish-minimum-detail" data-text="finishMinimumDetail"></small>
       </div>
-      <fieldset id="opponents-field">
-        <legend data-text="opponents">Przeciwnicy komputerowi</legend>
-        <div class="new-game-choices">
-          <div>
-            <input id="opponents-one" type="radio" name="opponents" value="1" checked>
-            <label for="opponents-one" class="gc-new-game-dialog__option" data-number="1">1</label>
-          </div>
-          <div>
-            <input id="opponents-two" type="radio" name="opponents" value="2">
-            <label for="opponents-two" class="gc-new-game-dialog__option" data-number="2">2</label>
-          </div>
-          <div>
-            <input id="opponents-three" type="radio" name="opponents" value="3">
-            <label for="opponents-three" class="gc-new-game-dialog__option" data-number="3">3</label>
-          </div>
-        </div>
-      </fieldset>
-      <div id="difficulty-field"></div>
     </div>
     <div class="gc-new-game-dialog__footer"><div class="gc-new-game-dialog__actions">
       <button type="button" data-gc-dialog-cancel>Anuluj</button>
@@ -337,12 +321,13 @@
 <script src="vendor/games-chest-ui/dialog-window.js?v=0.63.0"></script>
 <script src="vendor/games-chest-ui/help-dialog.js"></script>
 <script src="vendor/games-chest-ui/new-game-dialog.js?v=0.40.0"></script>
-<script src="vendor/games-chest-ui/level-slider.js?v=0.95.0"></script>
+<script src="vendor/games-chest-ui/level-slider.js?v=0.96.0"></script>
+<script src="vendor/games-chest-ui/player-setup.js?v=0.96.0"></script>
 <script src="vendor/games-chest-ui/shared-victory.js"></script>
 <script src="vendor/games-chest-ui/games-chest-menu.js?v=0.63.0" data-game="farkle"></script>
 <script src="vendor/games-chest-ui/shared-footer.js"></script>
 <script src="vendor/games-chest-ui/shared-welcome.js?v=0.65.1"></script>
-<script id="game-entry" type="module" src="app.mjs?v=0.21.0"
+<script id="game-entry" type="module" src="app.mjs?v=0.22.0"
   data-pwa-install="vendor/games-chest-ui/game-install.js"
   data-pwa-update="vendor/games-chest-ui/game-update.js"></script>
 </body>

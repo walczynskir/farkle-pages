@@ -17,7 +17,7 @@ import { mountScorecard } from './vendor/games-chest-ui/scorecard.js?v=0.79.1'
 import { avatarEditingText, createAvatarEditor } from './vendor/games-chest-ui/shared-player-editor.js'
 import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=0.58.1'
 import { createUndoHistory, renderUndoButtons, undoRedoText } from './vendor/games-chest-ui/shared-undo-redo.js'
-import { languages, translate } from './strings.mjs'
+import { languages, translate } from './strings.mjs?v=0.22.0'
 
 const $ = id => document.getElementById(id)
 const root = document.documentElement
@@ -108,8 +108,7 @@ let selection = Array.isArray(saved?.selection) && round.match.player === HUMAN 
 const history = createUndoHistory(savedRound ? saved.history : undefined)
 const undoButtons = { undo: $('undo'), redo: $('redo') }
 const newGameForm = $('new-game-form')
-const opponentOptions = newGameForm.elements.opponents
-const difficultySlider = GamesChestLevelSlider.mount($('difficulty-field'), { id: 'difficulty' })
+const playerSetup = GamesChestPlayerSetup.mount($('player-setup'), { maxPlayers: MAX_OPPONENTS + 1 })
 const threePairsToggle = $('three-pairs')
 const threePairsField = $('three-pairs-points')
 const threePairsOptions = newGameForm.elements.threePairsPoints
@@ -710,21 +709,19 @@ function showNewGame(opener, options) {
   $('scoring-options').hidden = !options
   $('bust-penalty-field').hidden = !options
   $('finish-minimum-field').hidden = !options
-  $('opponents-field').hidden = !options
-  $('difficulty-field').hidden = !options
+  $('player-setup').hidden = !options
   $('straight').checked = preferences.bonusStraight
   threePairsToggle.checked = preferences.bonusThreePairs
   threePairsOptions.value = String(preferences.threePairsPoints)
   updateThreePairsPoints()
   $('bust-penalty').checked = preferences.bustPenalty
   $('finish-minimum').checked = preferences.finishMinimum
-  opponentOptions.value = String(preferences.opponents)
-  difficultySlider.set({
-    label: t('difficulty'), value: preferences.difficulty,
+  playerSetup.set({
+    players: preferences.opponents + 1, difficulty: preferences.difficulty,
     levels: DIFFICULTIES.map(value => ({ value, label: t(value) })),
   })
   $('replacement').hidden = !started || !round.match.turn
-  openNewGame({ opener, initialFocus: options ? $('straight') : $('new-game').querySelector('[data-gc-dialog-cancel]') })
+  openNewGame({ opener, initialFocus: options ? playerSetup.countInput : $('new-game').querySelector('[data-gc-dialog-cancel]') })
 }
 
 function startGame(options = {}) {
@@ -848,8 +845,8 @@ newGameForm.addEventListener('submit', event => {
   const rules = {
     bustPenalty: $('bust-penalty').checked,
     finishMinimum: $('finish-minimum').checked,
-    opponents: Number(opponentOptions.value),
-    difficulty: difficultySlider.value,
+    opponents: playerSetup.players - 1,
+    difficulty: playerSetup.difficulty,
     bonusStraight: $('straight').checked,
     bonusThreePairs: threePairsToggle.checked,
     threePairsPoints: threePairsField.disabled ? preferences.threePairsPoints : Number(threePairsOptions.value),
