@@ -4,7 +4,7 @@
   "short_name": "Farkle",
   "start_url": "./",
   "scope": "./",
-  "display": "standalone",
+  "display": "fullscreen",
   "background_color": "#eff5ee",
   "theme_color": "#eff5ee",
   "icons": [

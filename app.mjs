@@ -1,3 +1,4 @@
+import { bindGamePageFullscreen } from './vendor/games-chest-ui/game-page.js?v=0.99.0';
 import {
   bank, BUST_PENALTY_FLOOR, canBank, createGame, DEFAULT_DIFFICULTY, DICE_COUNT, DIFFICULTIES, HUMAN, isOpponentCount, MAX_OPPONENTS,
   minimumToBank, outcome, roll, scoreSelection, setAside, TARGET, winningPlayers,
@@ -822,8 +823,7 @@ function applyBackup() {
 }
 
 function updateFullscreen() {
-  const active = document.fullscreenElement === $('game') || $('game').classList.contains('expanded')
-  document.body.toggleAttribute('data-gc-page-fullscreen', active)
+  const active = document.body.hasAttribute('data-gc-page-fullscreen')
   const summary = $('table-summary')
   if (compactLandscape.matches) {
     if (summary.nextElementSibling !== $('table-actions')) $('table-actions').before(summary)
@@ -888,20 +888,16 @@ document.addEventListener('gc-welcome-close', () => {
   if (!$('settings').open) focusAction()
   scheduleComputer()
 })
-$('fullscreen').addEventListener('click', async () => {
-  if (document.fullscreenElement === $('game')) await document.exitFullscreen()
-  else if ($('game').classList.contains('expanded')) $('game').classList.remove('expanded')
-  else if (document.fullscreenEnabled && !matchMedia('(display-mode: standalone)').matches) {
-    try { await $('game').requestFullscreen() } catch { $('game').classList.add('expanded') }
-  } else $('game').classList.add('expanded')
-  updateFullscreen()
+bindGamePageFullscreen(document.body, {
+  onChange(active) {
+    $('game').classList.toggle('expanded', active)
+    updateFullscreen()
+  }
 })
-document.addEventListener('fullscreenchange', updateFullscreen)
 compactLandscape.addEventListener('change', updateFullscreen)
 document.addEventListener('keydown', event => {
-  if (event.key === 'Escape' && !event.defaultPrevented && !modalOpen() && $('game').classList.contains('expanded')) {
-    $('game').classList.remove('expanded')
-    updateFullscreen()
+  if (event.key === 'Escape' && !event.defaultPrevented && !modalOpen() && !document.fullscreenElement && $('game').classList.contains('expanded')) {
+    $('fullscreen').click()
   }
 })
 
