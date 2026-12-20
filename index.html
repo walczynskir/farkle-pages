@@ -157,7 +157,7 @@
   </section>
   <div class="footer-details">
     <a id="credits-link" href="credits.html" data-footer-copy="credits" translate="no">Autorzy i licencje</a>
-    <span id="footer-version" translate="no">v0.22.0</span>
+    <span id="footer-version" translate="no">v1.0.0</span>
     <span id="save-note" role="status" translate="no"></span>
   </div>
 </footer>
@@ -170,13 +170,13 @@
       <div id="player-setup"></div>
       <fieldset id="scoring-options">
         <legend data-text="bonusCombinations">Układy dodatkowe</legend>
-        <label class="rule-choice"><input id="straight" type="checkbox">
+        <label class="rule-choice"><input id="straight" type="checkbox" checked>
           <span id="straight-option-label">Strit 1–2–3–4–5–6 za 1500 pkt</span>
         </label>
-        <label class="rule-choice"><input id="three-pairs" type="checkbox">
+        <label class="rule-choice"><input id="three-pairs" type="checkbox" checked>
           <span data-text="threePairsRule">Trzy różne pary</span>
         </label>
-        <fieldset id="three-pairs-points" hidden disabled>
+        <fieldset id="three-pairs-points">
           <legend data-text="threePairsPoints">Punkty za trzy pary</legend>
           <div class="new-game-choices">
             <div>
@@ -197,7 +197,7 @@
         <small id="bust-penalty-detail"></small>
       </div>
       <div id="finish-minimum-field">
-        <label class="rule-choice"><input id="finish-minimum" type="checkbox" aria-describedby="finish-minimum-detail">
+        <label class="rule-choice"><input id="finish-minimum" type="checkbox" checked aria-describedby="finish-minimum-detail">
           <span data-text="finishMinimumOption">Minimum 500 pkt na finisz</span>
         </label>
         <small id="finish-minimum-detail" data-text="finishMinimumDetail"></small>
@@ -327,7 +327,7 @@
 <script src="vendor/games-chest-ui/games-chest-menu.js?v=0.63.0" data-game="farkle"></script>
 <script src="vendor/games-chest-ui/shared-footer.js"></script>
 <script src="vendor/games-chest-ui/shared-welcome.js?v=0.65.1"></script>
-<script id="game-entry" type="module" src="app.mjs?v=0.22.0"
+<script id="game-entry" type="module" src="app.mjs?v=1.0.0"
   data-pwa-install="vendor/games-chest-ui/game-install.js"
   data-pwa-update="vendor/games-chest-ui/game-update.js"></script>
 </body>

@@ -30,9 +30,9 @@ const PLAYER_NAME_LIMIT = 16
 const THREE_PAIRS_POINT_OPTIONS = [DEFAULT_THREE_PAIRS_POINTS, 1500]
 const defaults = {
   language: 'pl', theme: 'classic', large: false, contrast: false, undo: false,
-  bonusStraight: false, straightPoints: DEFAULT_STRAIGHT_POINTS,
-  bonusThreePairs: false, threePairsPoints: DEFAULT_THREE_PAIRS_POINTS,
-  bustPenalty: false, finishMinimum: false, opponents: 1, difficulty: DEFAULT_DIFFICULTY,
+  bonusStraight: true, straightPoints: DEFAULT_STRAIGHT_POINTS,
+  bonusThreePairs: true, threePairsPoints: DEFAULT_THREE_PAIRS_POINTS,
+  bustPenalty: false, finishMinimum: true, opponents: 1, difficulty: DEFAULT_DIFFICULTY,
   scoreTotalOnTop: true, avatarsLocked: false, names: [],
 }
 const resultKeys = ['wins', 'losses', 'ties']
@@ -796,7 +796,6 @@ function applyBackup() {
   const newRecords = { ...pendingBackup.progress.results, ...records }
   const newUnlocks = earnedRewards(newRecords, [...unlockedThemes, ...(pendingBackup.progress.unlockedThemes ?? [])])
   const newPreferences = { ...preferences, ...imported,
-    bonusThreePairs: imported.bonusThreePairs ?? defaults.bonusThreePairs,
     ...newGameBonusPoints(imported),
     theme: canSelectTheme(imported.theme, newUnlocks) ? imported.theme : preferences.theme }
   try {
