@@ -157,7 +157,7 @@
   </section>
   <div class="footer-details">
     <a id="credits-link" href="credits.html" data-footer-copy="credits" translate="no">Autorzy i licencje</a>
-    <span id="footer-version" translate="no">v1.1.1</span>
+    <span id="footer-version" translate="no">v1.1.2</span>
     <span id="save-note" role="status" translate="no"></span>
   </div>
 </footer>
@@ -191,16 +191,20 @@
         </fieldset>
       </fieldset>
       <div id="bust-penalty-field">
-        <label class="rule-choice"><input id="bust-penalty" type="checkbox" aria-describedby="bust-penalty-detail">
-          <span data-text="bustPenaltyOption"></span>
-        </label>
-        <small id="bust-penalty-detail"></small>
+        <div data-gc-info-for="bust-penalty-detail">
+          <label class="rule-choice"><input id="bust-penalty" type="checkbox">
+            <span data-text="bustPenaltyOption"></span>
+          </label>
+        </div>
+        <p class="setting-description" hidden id="bust-penalty-detail"></p>
       </div>
       <div id="finish-minimum-field">
-        <label class="rule-choice"><input id="finish-minimum" type="checkbox" checked aria-describedby="finish-minimum-detail">
-          <span data-text="finishMinimumOption">Minimum 500 pkt na finisz</span>
-        </label>
-        <small id="finish-minimum-detail" data-text="finishMinimumDetail"></small>
+        <div data-gc-info-for="finish-minimum-detail">
+          <label class="rule-choice"><input id="finish-minimum" type="checkbox" checked>
+            <span data-text="finishMinimumOption">Minimum 500 pkt na finisz</span>
+          </label>
+        </div>
+        <p class="setting-description" hidden id="finish-minimum-detail" data-text="finishMinimumDetail"></p>
       </div>
     </div>
     <div class="gc-new-game-dialog__footer"><div class="gc-new-game-dialog__actions">

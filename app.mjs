@@ -16,7 +16,7 @@ import { withPlayerTurnIndicator } from './vendor/games-chest-ui/player-avatar.j
 import { mountHistoryPanel } from './vendor/games-chest-ui/history-panel.js'
 import { mountScorecard } from './vendor/games-chest-ui/scorecard.js?v=0.79.1'
 import { avatarEditingText, createAvatarEditor } from './vendor/games-chest-ui/shared-player-editor.js'
-import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=0.58.1'
+import { bindSettingsInfo, mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=0.58.1'
 import { createUndoHistory, renderUndoButtons, undoRedoText } from './vendor/games-chest-ui/shared-undo-redo.js'
 import { languages, translate } from './strings.mjs?v=0.22.0'
 
@@ -287,6 +287,7 @@ const updateNewGame = GamesChestNewGame.mount($('new-game-controls'), {
 })
 const updateToolbar = GamesChestToolbar.mount($('toolbar'))
 
+bindSettingsInfo($('new-game'))
 const gameSettings = mountSettingsDialog($('settings'), {
   sharedWindow: true,
   opener: $('settings-button'),
