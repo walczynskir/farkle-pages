@@ -1,4 +1,4 @@
-import { bindGamePageFullscreen } from './vendor/games-chest-ui/game-page.js?v=1.18.0-3e01e762e8a9';
+import { bindGamePageFullscreen } from './vendor/games-chest-ui/game-page.js?v=1.18.1-54d6ad2d7be5';
 import {
   bank, BUST_PENALTY_FLOOR, canBank, createGame, DEFAULT_DIFFICULTY, DICE_COUNT, DIFFICULTIES, HUMAN, isOpponentCount, MAX_OPPONENTS,
   minimumToBank, outcome, roll, scoreSelection, setAside, TARGET, winningPlayers,
@@ -8,17 +8,17 @@ import { earnedRewards, HIGH_TURN_SCORE, isRewardList, rewardGoals, rewardIds } 
 import {
   DEFAULT_STRAIGHT_POINTS, DEFAULT_THREE_PAIRS_POINTS, isBonusPoints, rollBonus, scoringBonuses,
 } from './src/scoring.mjs'
-import { dieFace, mountDiceView } from './vendor/games-chest-ui/dice-view.mjs?v=1.18.0-3e01e762e8a9'
-import { getInitialDiceLayout, placeDie, scatterDice } from './vendor/games-chest-ui/dice-motion.mjs?v=1.18.0-3e01e762e8a9'
-import { mountDiceRenderer } from './vendor/games-chest-ui/die-renderer.mjs?v=1.18.0-3e01e762e8a9'
-import { mountGameHeader } from './vendor/games-chest-ui/game-header.js?v=1.18.0-3e01e762e8a9'
-import { withPlayerTurnIndicator } from './vendor/games-chest-ui/player-avatar.js?v=1.18.0-3e01e762e8a9'
-import { mountHistoryPanel } from './vendor/games-chest-ui/history-panel.js?v=1.18.0-3e01e762e8a9'
-import { mountScorecard } from './vendor/games-chest-ui/scorecard.js?v=1.18.0-3e01e762e8a9'
-import { avatarEditingText, createAvatarEditor } from './vendor/games-chest-ui/shared-player-editor.js?v=1.18.0-3e01e762e8a9'
-import { bindSettingsInfo, mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=1.18.0-3e01e762e8a9'
-import { createUndoHistory, renderUndoButtons, undoRedoText } from './vendor/games-chest-ui/shared-undo-redo.js?v=1.18.0-3e01e762e8a9'
-import { languages, translate } from './strings.mjs?v=0.22.0'
+import { dieFace, mountDiceView } from './vendor/games-chest-ui/dice-view.mjs?v=1.18.1-54d6ad2d7be5'
+import { getInitialDiceLayout, placeDie, scatterDice } from './vendor/games-chest-ui/dice-motion.mjs?v=1.18.1-54d6ad2d7be5'
+import { mountDiceRenderer } from './vendor/games-chest-ui/die-renderer.mjs?v=1.18.1-54d6ad2d7be5'
+import { mountGameHeader } from './vendor/games-chest-ui/game-header.js?v=1.18.1-54d6ad2d7be5'
+import { withPlayerTurnIndicator } from './vendor/games-chest-ui/player-avatar.js?v=1.18.1-54d6ad2d7be5'
+import { mountHistoryPanel } from './vendor/games-chest-ui/history-panel.js?v=1.18.1-54d6ad2d7be5'
+import { mountScorecard } from './vendor/games-chest-ui/scorecard.js?v=1.18.1-54d6ad2d7be5'
+import { avatarEditingText, createAvatarEditor } from './vendor/games-chest-ui/shared-player-editor.js?v=1.18.1-54d6ad2d7be5'
+import { bindSettingsInfo, mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=1.18.1-54d6ad2d7be5'
+import { createUndoHistory, renderUndoButtons, undoRedoText } from './vendor/games-chest-ui/shared-undo-redo.js?v=1.18.1-54d6ad2d7be5'
+import { languages, translate } from './strings.mjs?v=1.2.1'
 
 const $ = id => document.getElementById(id)
 const root = document.documentElement
