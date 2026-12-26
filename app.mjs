@@ -1,4 +1,4 @@
-import { bindGamePageFullscreen } from './vendor/games-chest-ui/game-page.js?v=1.22.0-f903801fd7fa';
+import { bindGamePageFullscreen } from './vendor/games-chest-ui/game-page.js?v=1.26.0-174fc5413ca7';
 import {
   bank, BUST_PENALTY_FLOOR, canBank, createGame, DEFAULT_DIFFICULTY, DICE_COUNT, DIFFICULTIES, HUMAN, isOpponentCount, MAX_OPPONENTS,
   minimumToBank, outcome, roll, scoreSelection, setAside, TARGET, winningPlayers,
@@ -8,16 +8,16 @@ import { earnedRewards, HIGH_TURN_SCORE, isRewardList, rewardGoals, rewardIds } 
 import {
   DEFAULT_STRAIGHT_POINTS, DEFAULT_THREE_PAIRS_POINTS, isBonusPoints, rollBonus, scoringBonuses,
 } from './src/scoring.mjs'
-import { dieFace, mountDiceView } from './vendor/games-chest-ui/dice-view.mjs?v=1.22.0-f903801fd7fa'
-import { getInitialDiceLayout, placeDie, scatterDice } from './vendor/games-chest-ui/dice-motion.mjs?v=1.22.0-f903801fd7fa'
-import { mountDiceRenderer } from './vendor/games-chest-ui/die-renderer.mjs?v=1.22.0-f903801fd7fa'
-import { mountGameHeader } from './vendor/games-chest-ui/game-header.js?v=1.22.0-f903801fd7fa'
-import { withPlayerTurnIndicator } from './vendor/games-chest-ui/player-avatar.js?v=1.22.0-f903801fd7fa'
-import { mountHistoryPanel } from './vendor/games-chest-ui/history-panel.js?v=1.22.0-f903801fd7fa'
-import { mountScorecard } from './vendor/games-chest-ui/scorecard.js?v=1.22.0-f903801fd7fa'
-import { avatarEditingText, createAvatarEditor } from './vendor/games-chest-ui/shared-player-editor.js?v=1.22.0-f903801fd7fa'
-import { bindSettingsInfo, mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=1.22.0-f903801fd7fa'
-import { createUndoHistory, renderUndoButtons, undoRedoText } from './vendor/games-chest-ui/shared-undo-redo.js?v=1.22.0-f903801fd7fa'
+import { dieFace, mountDiceView } from './vendor/games-chest-ui/dice-view.mjs?v=1.26.0-174fc5413ca7'
+import { getInitialDiceLayout, placeDie, scatterDice } from './vendor/games-chest-ui/dice-motion.mjs?v=1.26.0-174fc5413ca7'
+import { mountDiceRenderer } from './vendor/games-chest-ui/die-renderer.mjs?v=1.26.0-174fc5413ca7'
+import { mountGameHeader } from './vendor/games-chest-ui/game-header.js?v=1.26.0-174fc5413ca7'
+import { withPlayerTurnIndicator } from './vendor/games-chest-ui/player-avatar.js?v=1.26.0-174fc5413ca7'
+import { mountHistoryPanel } from './vendor/games-chest-ui/history-panel.js?v=1.26.0-174fc5413ca7'
+import { mountScorecard } from './vendor/games-chest-ui/scorecard.js?v=1.26.0-174fc5413ca7'
+import { avatarEditingText, createAvatarEditor } from './vendor/games-chest-ui/shared-player-editor.js?v=1.26.0-174fc5413ca7'
+import { bindSettingsInfo, mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=1.26.0-174fc5413ca7'
+import { createUndoHistory, renderUndoButtons, undoRedoText } from './vendor/games-chest-ui/shared-undo-redo.js?v=1.26.0-174fc5413ca7'
 import { languages, translate } from './strings.mjs?v=1.2.1'
 
 const $ = id => document.getElementById(id)
@@ -169,7 +169,7 @@ const avatarLabels = new Map([
 ])
 const avatars = createAvatarEditor({
   storageKey: 'games-chest.farkle.avatars.v1',
-  defaultPhotos: ['artist', 'robot', 'astronaut', 'detective'],
+  defaultPortraits: true,
   playerName,
   defaultName: defaultPlayerName,
   getName: index => preferences.names[index] ?? '',

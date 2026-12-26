@@ -1,5 +1,5 @@
-const release = "1.2.5"
-const revision = "5a520fb23edbeba5"
+const release = "1.3.0"
+const revision = "55c72e4406e874ef"
 const files = [
   "UI-NOTICES.md",
   "app.mjs",
@@ -23,6 +23,7 @@ const files = [
   "vendor/games-chest-ui/avatars/detective.png",
   "vendor/games-chest-ui/avatars/dragon.png",
   "vendor/games-chest-ui/avatars/ninja.png",
+  "vendor/games-chest-ui/avatars/portraits.jpg",
   "vendor/games-chest-ui/avatars/robot.png",
   "vendor/games-chest-ui/beach.webp",
   "vendor/games-chest-ui/classic-control-borders.css",
