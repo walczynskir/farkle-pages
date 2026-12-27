@@ -1,8 +1,8 @@
 {
   "format": 1,
   "package": "@games-chest/ui",
-  "version": "1.31.0",
-  "revision": "b7191fcdcd105b954c9bba8be8c2823329d23c25",
+  "version": "1.32.0",
+  "revision": "2a6da623b9dd15bc3abbb07ea8a7c377f587e92a",
   "game": "farkle",
   "modules": [
     "backup",
@@ -54,6 +54,7 @@
     "copper-portrait.webp": "b9c8662aae880d03834a2932568300648b25d01db44434848f12d4761562876d",
     "copper-table.webp": "164b006376b500f26c30eeaca14c4e4883c5dd9a28ffb8788b930df959ebfe76",
     "pwa-manifest.js": "462e81b098e702c7f733a5e6542babe67d04efec4ea2baf9075ecb730e2d16dd",
+    "pwa-identity.js": "cf60ba825979f6b93030f6fe6050b0cf78fb80e458d7e7bd9cf34f1059febc94",
     "game-install.js": "f69cf236d239d4bb676529f36f11a8ceaccd6bdfed5cf19ca879cf9887f77548",
     "game-update.js": "09a13714609891a258a752e1da323ad42470478cac528da5452496efe2852767",
     "game-update.css": "e6afea6fc13ccb7bcf73e9ceafe296433c0f2d30530a55284b52ee2a54fd7a45",

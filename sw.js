@@ -1,5 +1,5 @@
-const release = "1.6.0"
-const revision = "46e52c01d5dca3be"
+const release = "1.6.1"
+const revision = "188240499df092b4"
 const files = [
   "UI-NOTICES.md",
   "app.mjs",
@@ -9,6 +9,7 @@ const files = [
   "farkle-icon-512.png",
   "game.css",
   "index.html",
+  "install.webmanifest",
   "manifest.webmanifest",
   "src/computer-plan.mjs",
   "src/computer.mjs",
@@ -101,6 +102,7 @@ const files = [
   "vendor/games-chest-ui/progress-overview.css",
   "vendor/games-chest-ui/progress-overview.js",
   "vendor/games-chest-ui/progress-summary.css",
+  "vendor/games-chest-ui/pwa-identity.js",
   "vendor/games-chest-ui/pwa-manifest.js",
   "vendor/games-chest-ui/scorecard.css",
   "vendor/games-chest-ui/scorecard.js",
